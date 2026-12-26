@@ -126,17 +126,27 @@ async function fetchScheduleMonth(
   return Array.isArray(json.rows) ? json.rows : [];
 }
 
-async function fetchHanwhaScheduleRows(): Promise<{ row?: unknown[] }[]> {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = now.getMonth() + 1;
+function kstSeasonYear(): number {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Seoul",
+    year: "numeric",
+    month: "numeric",
+  }).formatToParts(new Date());
+  const year = Number(parts.find((part) => part.type === "year")?.value);
+  const month = Number(parts.find((part) => part.type === "month")?.value);
+  // 1~2월에는 직전 시즌 잔여 결과가 남아 있을 수 있습니다.
+  if (month <= 2) return year - 1;
+  return year;
+}
 
-  const current = await fetchScheduleMonth(year, month);
-  if (month > 1) {
-    const prev = await fetchScheduleMonth(year, month - 1);
-    return [...prev, ...current];
+async function fetchHanwhaScheduleRows(): Promise<{ row?: unknown[] }[]> {
+  const year = kstSeasonYear();
+  const rows: { row?: unknown[] }[] = [];
+  // 현재·전달만 보면 시즌 종료 뒤 마지막 경기 결과가 영구히 비게 됩니다.
+  for (let month = 3; month <= 12; month += 1) {
+    rows.push(...await fetchScheduleMonth(year, month));
   }
-  return current;
+  return rows;
 }
 
 async function updateMatchFromParsed(

@@ -87,8 +87,14 @@ export const isDraw = (match) => {
 export const isHanwhaWin = (match) => {
   if (!isMatchDecided(match)) return false
   if (isDraw(match)) return false
-  if (!match?.winner_team) return false
-  return match.winner_team.includes(HANWHA_NAME)
+  if (match?.winner_team) return match.winner_team.includes(HANWHA_NAME)
+  if (
+    typeof match.hanwha_score === 'number' &&
+    typeof match.opponent_score === 'number'
+  ) {
+    return match.hanwha_score > match.opponent_score
+  }
+  return false
 }
 
 export const isHanwhaLoss = (match) =>

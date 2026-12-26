@@ -96,10 +96,17 @@ function isDraw(match: MatchRow | null | undefined) {
 }
 
 function isHanwhaWin(match: MatchRow | null | undefined) {
-  if (!isMatchDecided(match) || isDraw(match) || !match?.winner_team) {
+  if (!isMatchDecided(match) || isDraw(match) || !match) {
     return false;
   }
-  return String(match.winner_team).includes(HANWHA);
+  if (match.winner_team) {
+    return String(match.winner_team).includes(HANWHA);
+  }
+  return (
+    typeof match.hanwha_score === "number" &&
+    typeof match.opponent_score === "number" &&
+    match.hanwha_score > match.opponent_score
+  );
 }
 
 function isHanwhaLoss(match: MatchRow | null | undefined) {

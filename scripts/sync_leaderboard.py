@@ -81,9 +81,13 @@ def is_hanwha_win(match: dict[str, Any] | None) -> bool:
   if is_draw(match):
     return False
   winner = match.get("winner_team")
-  if not winner:
-    return False
-  return HANWHA in str(winner)
+  if winner:
+    return HANWHA in str(winner)
+  hanwha_score = match.get("hanwha_score")
+  opponent_score = match.get("opponent_score")
+  if isinstance(hanwha_score, (int, float)) and isinstance(opponent_score, (int, float)):
+    return hanwha_score > opponent_score
+  return False
 
 
 def is_hanwha_loss(match: dict[str, Any] | None) -> bool:

@@ -138,7 +138,9 @@ const rarityFromOvr = (ovr, special = false) => {
 const fanOvr = (recap) => {
   const winRate = recap.summary.winRate || 0
   const games = recap.summary.totalGames || 0
-  if (games === 0) return 61
+  const enteredCount =
+    recap.attendedDates?.length || recap.records?.length || recap.audit?.attendedCount || 0
+  if (!enteredCount) return 0
   return clamp(
     48,
     99,

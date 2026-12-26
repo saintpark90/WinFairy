@@ -306,6 +306,50 @@ export async function canvasToBlob(canvas) {
   })
 }
 
+const escapeHtml = (value) =>
+  String(value || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+
+/** 카카오톡 인앱·안드로이드 WebView는 blob 다운로드를 처리하지 못합니다. */
+export function needsLongPressImageSave(userAgent = typeof navigator === 'undefined' ? '' : navigator.userAgent) {
+  const ua = String(userAgent || '')
+  return /KAKAOTALK|KAKAOSTORY/i.test(ua) || /; wv\)/i.test(ua)
+}
+
+export function canvasToPngDataUrl(canvas) {
+  return canvas.toDataURL('image/png')
+}
+
+export function openPngDataUrlWindow(dataUrl, title = 'winfairy-recap.png') {
+  if (!dataUrl || typeof window === 'undefined') return false
+  const win = window.open('', '_blank')
+  if (!win) return false
+  const safeTitle = escapeHtml(title)
+  win.document.open()
+  win.document.write(`<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>${safeTitle}</title>
+  <style>
+    html, body { margin: 0; background: #0b0f19; color: #f4efe2; font-family: sans-serif; }
+    p { margin: 0; padding: 16px; text-align: center; font-size: 16px; line-height: 1.45; }
+    img { display: block; width: 100%; height: auto; -webkit-touch-callout: default; }
+  </style>
+</head>
+<body>
+  <p>오류가 나서 새 창으로 띄웠습니다.<br />이미지를 길게 눌러 저장해 주세요.</p>
+  <img src="${dataUrl}" alt="승리요정 카드" />
+</body>
+</html>`)
+  win.document.close()
+  return true
+}
+
 export async function copyCanvasPng(canvas) {
   const blob = await canvasToBlob(canvas)
   if (!navigator.clipboard || typeof ClipboardItem === 'undefined') {

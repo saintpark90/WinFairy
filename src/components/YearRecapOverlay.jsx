@@ -16,8 +16,11 @@ import { getHanwhaPlayerPhotoUrl } from '../lib/kboPlayerPhotos'
 import { getLocalHanwhaEmblemUrl, getRecapEagleUrl } from '../lib/recapBadges'
 import { evaluateRecapAchievements } from '../lib/recapAchievements'
 import {
+  canvasToPngDataUrl,
   copyCanvasPng,
   downloadCanvasPng,
+  needsLongPressImageSave,
+  openPngDataUrlWindow,
   renderRecapCardCanvas,
 } from '../lib/recapCardExport'
 import { buildPlayerFutCard, buildRecapCard } from '../lib/recapCards'
@@ -70,6 +73,7 @@ export default function YearRecapOverlay({
   const [profileRow, setProfileRow] = useState(null)
   const [cardMessage, setCardMessage] = useState('')
   const [cardBusy, setCardBusy] = useState(false)
+  const [savePreviewUrl, setSavePreviewUrl] = useState('')
   const touchStartX = useRef(null)
   const pointerStartX = useRef(null)
   const viewportRef = useRef(null)
@@ -226,23 +230,55 @@ export default function YearRecapOverlay({
     }
   }
 
+  const openCardImageForLongPress = (canvas) => {
+    const dataUrl = canvasToPngDataUrl(canvas)
+    const filename = `winfairy-recap-${season}-${displayName}.png`
+    const opened = openPngDataUrlWindow(dataUrl, filename)
+    if (!opened) setSavePreviewUrl(dataUrl)
+    setCardMessage(
+      opened
+        ? '오류가 나서 새 창으로 띄웠습니다. 이미지를 길게 눌러 저장해 주세요.'
+        : '오류가 나서 이미지를 띄웠습니다. 이미지를 길게 눌러 저장해 주세요.',
+    )
+  }
+
   const handleCopy = async () => {
+    let canvas = null
     try {
-      const canvas = await exportCard()
+      canvas = await exportCard()
+      if (needsLongPressImageSave()) {
+        openCardImageForLongPress(canvas)
+        return
+      }
       await copyCanvasPng(canvas)
       setCardMessage('카드 이미지를 복사했습니다.')
     } catch (err) {
-      setCardMessage('복사에 실패했습니다. 저장 버튼으로 이미지를 받아 주세요.')
+      try {
+        if (!canvas) canvas = await exportCard()
+        openCardImageForLongPress(canvas)
+      } catch {
+        setCardMessage(err.message || '복사에 실패했습니다.')
+      }
     }
   }
 
   const handleSave = async () => {
+    let canvas = null
     try {
-      const canvas = await exportCard()
+      canvas = await exportCard()
+      if (needsLongPressImageSave()) {
+        openCardImageForLongPress(canvas)
+        return
+      }
       await downloadCanvasPng(canvas, `winfairy-recap-${season}-${displayName}.png`)
       setCardMessage('카드 이미지를 저장했습니다.')
     } catch (err) {
-      setCardMessage(err.message || '저장에 실패했습니다.')
+      try {
+        if (!canvas) canvas = await exportCard()
+        openCardImageForLongPress(canvas)
+      } catch {
+        setCardMessage(err.message || '저장에 실패했습니다.')
+      }
     }
   }
 
@@ -596,6 +632,15 @@ export default function YearRecapOverlay({
         </footer>
         <p className="recap-swipe-hint">왼쪽으로 밀어 다음 페이지를 볼 수 있어요</p>
       </div>
+      {savePreviewUrl ? (
+        <div className="recap-save-preview" role="dialog" aria-modal="true" aria-label="카드 이미지 저장">
+          <p>오류가 나서 이미지를 띄웠습니다. 이미지를 길게 눌러 저장해 주세요.</p>
+          <img src={savePreviewUrl} alt="승리요정 카드" />
+          <button type="button" className="recap-primary" onClick={() => setSavePreviewUrl('')}>
+            닫기
+          </button>
+        </div>
+      ) : null}
     </div>
   )
 }
