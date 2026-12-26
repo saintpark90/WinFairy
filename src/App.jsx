@@ -1,4 +1,4 @@
-import { NavLink, Navigate, Route, Routes } from 'react-router-dom'
+import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { useEffect, useMemo, useState } from 'react'
 import './App.css'
 import { supabase, supabaseConfigError } from './lib/supabase'
@@ -7,6 +7,13 @@ import { getUserDisplayFields, isAuthUserUuid } from './lib/userDisplay'
 import { resetLoginScroll, useLoginViewportLock } from './lib/useLoginViewportLock'
 import AppTail from './components/AppTail'
 import ThemeToggle from './components/ThemeToggle'
+import YearRecapOverlay from './components/YearRecapOverlay'
+import {
+  getRecapSeasonYear,
+  readRecapResume,
+  readRecapSeen,
+} from './lib/recapSeason'
+import './recap.css'
 import HomePage from './pages/HomePage'
 import AttendancePage from './pages/AttendancePage'
 import RankingsPage from './pages/RankingsPage'
@@ -92,8 +99,20 @@ function LoginScreen({
 }
 
 function AuthenticatedApp({ session, userDisplayName, navClassName, signOut }) {
+  const recapSeason = getRecapSeasonYear()
+  const location = useLocation()
+  const resumePage = readRecapResume(recapSeason)
+  const resumeActive = resumePage != null && location.pathname !== '/attendance'
+  const [recapOpen, setRecapOpen] = useState(
+    () => resumePage != null || !readRecapSeen(recapSeason),
+  )
+  const [recapPage, setRecapPage] = useState(() => resumePage ?? 0)
+  const recapVisible = recapOpen || resumeActive
+  const overlayPage = recapOpen ? recapPage : (resumePage ?? 0)
+
   return (
-    <div className="app-shell">
+    <>
+    <div className={`app-shell${recapVisible ? ' recap-underlay' : ''}`}>
       <header className="app-top-bar">
         <div className="app-top-bar-brand">
           <h1 className="logo do-hyeon-regular">승리요정</h1>
@@ -114,6 +133,16 @@ function AuthenticatedApp({ session, userDisplayName, navClassName, signOut }) {
           <NavLink to="/profile" className={navClassName}>
             내 정보
           </NavLink>
+          <button
+            type="button"
+            className="nav-link nav-link-recap"
+            onClick={() => {
+              setRecapPage(0)
+              setRecapOpen(true)
+            }}
+          >
+            리캡
+          </button>
           <ThemeToggle />
         </nav>
       </header>
@@ -144,6 +173,16 @@ function AuthenticatedApp({ session, userDisplayName, navClassName, signOut }) {
       </main>
       <AppTail />
     </div>
+    {recapVisible ? (
+      <YearRecapOverlay
+        user={session.user}
+        userId={session.user.id}
+        userDisplayName={userDisplayName}
+        initialPage={overlayPage}
+        onClose={() => setRecapOpen(false)}
+      />
+    ) : null}
+    </>
   )
 }
 

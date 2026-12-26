@@ -1,0 +1,408 @@
+{
+  "season": 2026,
+  "source": "https://www.koreabaseball.com/ws/Controls.asmx/GetSearchPlayer",
+  "photoBase": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026",
+  "generatedAt": "2026-12-26T09:21:38.526Z",
+  "players": {
+    "강건우": {
+      "pcode": 56769,
+      "backNumber": "69",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/56769.jpg"
+    },
+    "강백호": {
+      "pcode": 68050,
+      "backNumber": "50",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/68050.jpg"
+    },
+    "강상원": {
+      "pcode": 66710,
+      "backNumber": "14",
+      "photoUrl": null
+    },
+    "강석천": {
+      "pcode": 89778,
+      "backNumber": "17",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/89778.jpg"
+    },
+    "강승현": {
+      "pcode": 78552,
+      "backNumber": "11",
+      "photoUrl": null
+    },
+    "강재민": {
+      "pcode": 50705,
+      "backNumber": "55",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/50705.jpg"
+    },
+    "강정길": {
+      "pcode": 86780,
+      "backNumber": "91",
+      "photoUrl": null
+    },
+    "고상천": {
+      "pcode": 71745,
+      "backNumber": "68",
+      "photoUrl": null
+    },
+    "공민호": {
+      "pcode": 62774,
+      "backNumber": "74",
+      "photoUrl": null
+    },
+    "권광민": {
+      "pcode": 52769,
+      "backNumber": "17",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/52769.jpg"
+    },
+    "권민규": {
+      "pcode": 55764,
+      "backNumber": "64",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/55764.jpg"
+    },
+    "권현": {
+      "pcode": 54708,
+      "backNumber": "105",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2024/54708.jpg"
+    },
+    "김기탁": {
+      "pcode": 67711,
+      "backNumber": "29",
+      "photoUrl": null
+    },
+    "김도빈": {
+      "pcode": 54705,
+      "backNumber": "46",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/54705.jpg"
+    },
+    "김동조": {
+      "pcode": 63711,
+      "backNumber": "01",
+      "photoUrl": null
+    },
+    "김백만": {
+      "pcode": 71708,
+      "backNumber": "28",
+      "photoUrl": null
+    },
+    "김범준": {
+      "pcode": 50710,
+      "backNumber": "40",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/50710.jpg"
+    },
+    "김서현": {
+      "pcode": 53754,
+      "backNumber": "44",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/53754.jpg"
+    },
+    "김우석": {
+      "pcode": 61791,
+      "backNumber": "91",
+      "photoUrl": null
+    },
+    "김종수": {
+      "pcode": 63765,
+      "backNumber": "38",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/63765.jpg"
+    },
+    "김차연": {
+      "pcode": 65725,
+      "backNumber": "105",
+      "photoUrl": null
+    },
+    "김태연": {
+      "pcode": 66704,
+      "backNumber": "25",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/66704.jpg"
+    },
+    "남지민": {
+      "pcode": 50720,
+      "backNumber": "107",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2024/50720.jpg"
+    },
+    "노석진": {
+      "pcode": 52717,
+      "backNumber": null,
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/52717.jpg"
+    },
+    "노시환": {
+      "pcode": 69737,
+      "backNumber": "8",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/69737.jpg"
+    },
+    "류현진": {
+      "pcode": 76715,
+      "backNumber": "99",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/76715.jpg"
+    },
+    "문동욱": {
+      "pcode": 64554,
+      "backNumber": "38",
+      "photoUrl": null
+    },
+    "문동주": {
+      "pcode": 52701,
+      "backNumber": "1",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/52701.jpg"
+    },
+    "문동환": {
+      "pcode": 97575,
+      "backNumber": "16",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/97575.jpg"
+    },
+    "문현빈": {
+      "pcode": 53764,
+      "backNumber": "51",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/53764.jpg"
+    },
+    "박상규": {
+      "pcode": 78758,
+      "backNumber": "95",
+      "photoUrl": null
+    },
+    "박상목": {
+      "pcode": 56702,
+      "backNumber": "102",
+      "photoUrl": null
+    },
+    "박상언": {
+      "pcode": 66707,
+      "backNumber": "42",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/66707.jpg"
+    },
+    "박상원": {
+      "pcode": 67703,
+      "backNumber": "58",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/67703.jpg"
+    },
+    "박재경": {
+      "pcode": 50713,
+      "backNumber": "113",
+      "photoUrl": null
+    },
+    "박재규": {
+      "pcode": 53706,
+      "backNumber": "39",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/53706.jpg"
+    },
+    "박정현": {
+      "pcode": 50709,
+      "backNumber": "63",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/50709.jpg"
+    },
+    "박준범": {
+      "pcode": 65705,
+      "backNumber": "95",
+      "photoUrl": null
+    },
+    "박준영": {
+      "pcode": 52731,
+      "backNumber": "96",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/52731.jpg"
+    },
+    "배민서": {
+      "pcode": 69974,
+      "backNumber": "45",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/69974.jpg"
+    },
+    "심우준": {
+      "pcode": 64006,
+      "backNumber": "7",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/64006.jpg"
+    },
+    "양경모": {
+      "pcode": 52702,
+      "backNumber": "103",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/52702.jpg"
+    },
+    "엄상백": {
+      "pcode": 65056,
+      "backNumber": "11",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/65056.jpg"
+    },
+    "엄상현": {
+      "pcode": 55707,
+      "backNumber": "107",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2025/55707.jpg"
+    },
+    "엄요셉": {
+      "pcode": 55708,
+      "backNumber": "108",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/55708.jpg"
+    },
+    "에르난데스": {
+      "pcode": 56712,
+      "backNumber": null,
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/56712.jpg"
+    },
+    "여현승": {
+      "pcode": 56703,
+      "backNumber": "03",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/56703.jpg"
+    },
+    "오문현": {
+      "pcode": 82966,
+      "backNumber": null,
+      "photoUrl": null
+    },
+    "오재원": {
+      "pcode": 56754,
+      "backNumber": "54",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/56754.jpg"
+    },
+    "왕옌청": {
+      "pcode": 56719,
+      "backNumber": "19",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/56719.jpg"
+    },
+    "원종혁": {
+      "pcode": 54702,
+      "backNumber": "48",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/54702.jpg"
+    },
+    "윤규진": {
+      "pcode": 73750,
+      "backNumber": "55",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/73750.jpg"
+    },
+    "윤산흠": {
+      "pcode": 69213,
+      "backNumber": "49",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/69213.jpg"
+    },
+    "이교훈": {
+      "pcode": 69205,
+      "backNumber": "31",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/69205.jpg"
+    },
+    "이도윤": {
+      "pcode": 65703,
+      "backNumber": "5",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/65703.jpg"
+    },
+    "이민우": {
+      "pcode": 65616,
+      "backNumber": "27",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/65616.jpg"
+    },
+    "이상군": {
+      "pcode": 86722,
+      "backNumber": "18",
+      "photoUrl": null
+    },
+    "이상규": {
+      "pcode": 65117,
+      "backNumber": "18",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/65117.jpg"
+    },
+    "이원석": {
+      "pcode": 68700,
+      "backNumber": "37",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/68700.jpg"
+    },
+    "이진영": {
+      "pcode": 66657,
+      "backNumber": "10",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/66657.jpg"
+    },
+    "임경완": {
+      "pcode": 98521,
+      "backNumber": "61",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/98521.jpg"
+    },
+    "장규현": {
+      "pcode": 51762,
+      "backNumber": "32",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/51762.jpg"
+    },
+    "정우주": {
+      "pcode": 55743,
+      "backNumber": "61",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/55743.jpg"
+    },
+    "정은원": {
+      "pcode": 68743,
+      "backNumber": "43",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/68743.jpg"
+    },
+    "정이황": {
+      "pcode": 69767,
+      "backNumber": "34",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/69767.jpg"
+    },
+    "정현석": {
+      "pcode": 78745,
+      "backNumber": "5",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/78745.jpg"
+    },
+    "조동욱": {
+      "pcode": 54768,
+      "backNumber": "57",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/54768.jpg"
+    },
+    "주현상": {
+      "pcode": 65707,
+      "backNumber": "66",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/65707.jpg"
+    },
+    "채은성": {
+      "pcode": 79192,
+      "backNumber": "22",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/79192.jpg"
+    },
+    "최유빈": {
+      "pcode": 56793,
+      "backNumber": "93",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/56793.jpg"
+    },
+    "최인호": {
+      "pcode": 50707,
+      "backNumber": "41",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/50707.jpg"
+    },
+    "최재훈": {
+      "pcode": 78288,
+      "backNumber": "13",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/78288.jpg"
+    },
+    "추승우": {
+      "pcode": 72139,
+      "backNumber": "9",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/72139.jpg"
+    },
+    "페라자": {
+      "pcode": 54730,
+      "backNumber": "30",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/54730.jpg"
+    },
+    "허관회": {
+      "pcode": 69706,
+      "backNumber": null,
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/69706.jpg"
+    },
+    "허인서": {
+      "pcode": 52764,
+      "backNumber": "59",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/52764.jpg"
+    },
+    "화이트": {
+      "pcode": 56724,
+      "backNumber": "24",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/56724.jpg"
+    },
+    "황영국": {
+      "pcode": 64760,
+      "backNumber": "4",
+      "photoUrl": null
+    },
+    "황영묵": {
+      "pcode": 54795,
+      "backNumber": "95",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/54795.jpg"
+    },
+    "황준서": {
+      "pcode": 54729,
+      "backNumber": "29",
+      "photoUrl": "https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/person/middle/2026/54729.jpg"
+    }
+  }
+}

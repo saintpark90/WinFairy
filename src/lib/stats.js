@@ -73,7 +73,7 @@ export const isMatchDecided = (match) => {
   return false
 }
 
-const isDraw = (match) => {
+export const isDraw = (match) => {
   if (!isMatchDecided(match)) return false
   if (
     typeof match.hanwha_score === 'number' &&
@@ -91,7 +91,7 @@ export const isHanwhaWin = (match) => {
   return match.winner_team.includes(HANWHA_NAME)
 }
 
-const isHanwhaLoss = (match) =>
+export const isHanwhaLoss = (match) =>
   isMatchDecided(match) && !isHanwhaWin(match) && !isDraw(match)
 
 /** 달력·뱃지용: `none`은 경기 행 없음(직관 예정만). `cancelled`는 취소·노게임 등. */

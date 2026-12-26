@@ -1,0 +1,567 @@
+.recap-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+}
+
+.recap-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.48);
+  backdrop-filter: blur(10px);
+}
+
+.app-shell.recap-underlay {
+  filter: saturate(0.85);
+  opacity: 0.42;
+  pointer-events: none;
+  user-select: none;
+}
+
+.recap-stage {
+  position: relative;
+  z-index: 1;
+  width: min(560px, 100%);
+  margin: 12px;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, #fff7ed 0%, #ffffff 28%, #fff 100%);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 28px;
+  box-shadow: 0 24px 80px rgba(15, 23, 42, 0.28);
+  overflow: hidden;
+  isolation: isolate;
+  touch-action: pan-y;
+}
+
+.recap-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 18px 8px;
+}
+
+.recap-season-label {
+  margin: 0;
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  font-weight: 800;
+  color: #c2410c;
+}
+
+.recap-skip,
+.recap-ghost,
+.recap-primary {
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.recap-skip,
+.recap-ghost {
+  background: #ffedd5;
+  color: #9a3412;
+}
+
+.recap-primary {
+  background: #ea580c;
+  color: #fff;
+}
+
+.recap-primary:disabled,
+.recap-ghost:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.recap-status {
+  margin: 40px 20px;
+  text-align: center;
+  color: #6b7280;
+}
+
+.recap-status--error {
+  color: #b91c1c;
+}
+
+.recap-viewport {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  width: 100%;
+}
+
+.recap-track {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.recap-page {
+  flex: 0 0 100%;
+  width: 100%;
+  padding: 8px 20px 12px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+}
+
+.recap-page h2 {
+  margin: 4px 0 10px;
+  font-size: 1.7rem;
+  line-height: 1.25;
+  color: #9a3412;
+}
+
+.recap-kicker {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #ea580c;
+}
+
+.recap-lead,
+.recap-empty,
+.recap-player-meta {
+  margin: 0 0 10px;
+  color: #4b5563;
+  line-height: 1.5;
+}
+
+.recap-welcome {
+  text-align: center;
+  padding: 18px 8px 8px;
+}
+
+.recap-welcome p {
+  color: #4b5563;
+  line-height: 1.6;
+}
+
+.recap-avatar {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid #fdba74;
+  box-shadow: 0 10px 30px rgba(234, 88, 12, 0.25);
+  margin-bottom: 14px;
+}
+
+.recap-avatar--fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffedd5;
+  color: #c2410c;
+  font-size: 2.4rem;
+  font-weight: 800;
+}
+
+.recap-stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 12px 0 16px;
+}
+
+.recap-stat-grid div {
+  background: #fff7ed;
+  border-radius: 16px;
+  padding: 14px 12px;
+  text-align: center;
+}
+
+.recap-stat-grid strong {
+  display: block;
+  font-size: 1.6rem;
+  color: #c2410c;
+}
+
+.recap-stat-grid span {
+  font-size: 0.82rem;
+  color: #6b7280;
+}
+
+.recap-audit {
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 16px;
+  background: #fff7ed;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.recap-audit--ok {
+  background: #f0fdf4;
+}
+
+.recap-big-rate {
+  margin: 0;
+  font-size: 3.4rem;
+  font-weight: 800;
+  color: #ea580c;
+  line-height: 1;
+}
+
+.recap-opponent-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.recap-opponent-list li {
+  display: grid;
+  grid-template-columns: 28px 1fr auto auto;
+  gap: 8px;
+  align-items: center;
+  background: #fff;
+  border: 1px solid #ffedd5;
+  border-radius: 12px;
+  padding: 8px 10px;
+}
+
+.recap-opponent-list li.recap-empty {
+  display: block;
+  text-align: center;
+  color: #6b7280;
+}
+
+.recap-opponent-list img,
+.recap-logo-fallback {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.recap-opponent-list em {
+  font-style: normal;
+  font-weight: 800;
+  color: #c2410c;
+}
+
+.recap-player-hero {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: 20px;
+  background: #fff7ed;
+}
+
+.recap-player-hero--worst {
+  background: #f8fafc;
+}
+
+.recap-player-hero h3 {
+  margin: 0 0 6px;
+  font-size: 1.8rem;
+}
+
+.recap-player-photo {
+  width: 132px;
+  height: 164px;
+  object-fit: cover;
+  object-position: top center;
+  border-radius: 16px;
+  background: #ffedd5;
+  flex-shrink: 0;
+}
+
+.recap-player-photo--fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.4rem;
+  font-weight: 800;
+  color: #c2410c;
+}
+
+.recap-ach-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.recap-ach-card {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 8px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid #ffedd5;
+}
+
+.recap-ach-card p {
+  margin: 2px 0 0;
+  font-size: 0.82rem;
+  color: #6b7280;
+}
+
+.recap-ach-card.is-locked,
+.recap-ach-icon.is-locked {
+  opacity: 0.55;
+  filter: grayscale(0.4);
+}
+
+.recap-locked-title {
+  margin: 16px 0 8px;
+  font-size: 0.95rem;
+  color: #6b7280;
+}
+
+.recap-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 16px 6px;
+}
+
+.recap-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.recap-dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fed7aa;
+}
+
+.recap-dots span.is-active {
+  width: 18px;
+  border-radius: 999px;
+  background: #ea580c;
+}
+
+.recap-swipe-hint {
+  margin: 0 0 12px;
+  text-align: center;
+  font-size: 0.75rem;
+  color: #9ca3af;
+}
+
+.pokemon-card {
+  width: min(100%, 320px);
+  margin: 8px auto 0;
+  border-radius: 22px;
+  padding: 10px;
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.22);
+}
+
+.pokemon-card--compact {
+  width: min(100%, 280px);
+}
+
+.pokemon-card-inner {
+  background: rgba(255, 255, 255, 0.92);
+  border: 4px solid #f59e0b;
+  border-radius: 16px;
+  padding: 12px;
+}
+
+.pokemon-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.pokemon-card-type {
+  color: #fff;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.pokemon-card-hp {
+  text-align: right;
+  color: #9a3412;
+}
+
+.pokemon-card-hp strong,
+.pokemon-card-hp span {
+  display: block;
+}
+
+.pokemon-card-hp span {
+  font-size: 0.75rem;
+}
+
+.pokemon-card-name {
+  margin: 8px 0;
+  font-size: 1.35rem;
+  color: #7c2d12;
+}
+
+.pokemon-card-art {
+  height: 180px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff7ed;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pokemon-card--compact .pokemon-card-art {
+  height: 140px;
+}
+
+.pokemon-card-art .recap-player-photo {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+
+.pokemon-card-trainer {
+  margin: 8px 0;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.pokemon-card-stats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pokemon-card-stats li {
+  display: grid;
+  grid-template-columns: 52px 1fr 28px;
+  gap: 6px;
+  align-items: center;
+  font-size: 0.78rem;
+  margin-bottom: 4px;
+}
+
+.pokemon-card-stats i {
+  display: block;
+  height: 8px;
+  background: #ffedd5;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.pokemon-card-stats b {
+  display: block;
+  height: 100%;
+  background: #ea580c;
+}
+
+.pokemon-card-stats em {
+  font-style: normal;
+  font-weight: 800;
+  color: #9a3412;
+}
+
+.pokemon-card-flavor {
+  margin: 8px 0 0;
+  font-size: 0.75rem;
+  color: #6b7280;
+  line-height: 1.4;
+}
+
+.pokemon-card-foot {
+  margin-top: 8px;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: #9a3412;
+  font-weight: 800;
+}
+
+.recap-card-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 12px;
+}
+
+.recap-card-message {
+  text-align: center;
+  color: #047857;
+  font-weight: 700;
+}
+
+.recap-finish {
+  display: block;
+  margin: 12px auto 0;
+}
+
+.recap-bg-eagle-flame { background: linear-gradient(160deg, #7c2d12, #ea580c 55%, #fdba74); }
+.recap-bg-night-stadium { background: linear-gradient(160deg, #020617, #1e3a8a 55%, #0f172a); }
+.recap-bg-gold-champion { background: linear-gradient(160deg, #78350f, #f59e0b 55%, #fde68a); }
+.recap-bg-rainy-away { background: linear-gradient(160deg, #0c4a6e, #0369a1 55%, #7dd3fc); }
+.recap-bg-daejeon-sunset { background: linear-gradient(160deg, #9a3412, #fb7185 55%, #fdba74); }
+.recap-bg-holo-rainbow { background: linear-gradient(160deg, #6d28d9, #db2777 50%, #22d3ee); }
+.recap-bg-dark-spy { background: linear-gradient(160deg, #111827, #4c1d95 55%, #1f2937); }
+.recap-bg-ice-blue { background: linear-gradient(160deg, #082f49, #38bdf8 55%, #e0f2fe); }
+.recap-bg-forest-green { background: linear-gradient(160deg, #14532d, #16a34a 55%, #bbf7d0); }
+.recap-bg-cosmic-purple { background: linear-gradient(160deg, #2e1065, #7c3aed 55%, #c4b5fd); }
+.recap-bg-cherry-spring { background: linear-gradient(160deg, #9d174d, #fb7185 55%, #fce7f3); }
+.recap-bg-retro-scoreboard { background: linear-gradient(160deg, #111827, #f97316 55%, #facc15); }
+
+.nav-link-recap {
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+}
+
+[data-theme='dark'] .recap-stage {
+  background: linear-gradient(180deg, #1a2332 0%, #0f1419 40%);
+  border-color: #334155;
+}
+
+[data-theme='dark'] .recap-page h2,
+[data-theme='dark'] .pokemon-card-name {
+  color: #fdba74;
+}
+
+[data-theme='dark'] .recap-lead,
+[data-theme='dark'] .recap-welcome p,
+[data-theme='dark'] .recap-player-meta {
+  color: #cbd5e1;
+}
+
+[data-theme='dark'] .recap-stat-grid div,
+[data-theme='dark'] .recap-audit,
+[data-theme='dark'] .recap-player-hero,
+[data-theme='dark'] .recap-ach-card,
+[data-theme='dark'] .recap-opponent-list li {
+  background: #1e293b;
+  border-color: #334155;
+}
+
+[data-theme='dark'] .pokemon-card-inner {
+  background: rgba(15, 23, 42, 0.9);
+}
+
+@media (max-width: 640px) {
+  .recap-stage {
+    margin: 0;
+    width: 100%;
+    border-radius: 0;
+  }
+
+  .recap-player-hero {
+    flex-direction: column;
+    text-align: center;
+  }
+}
