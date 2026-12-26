@@ -13,7 +13,7 @@ import {
   getLocalMockMatches,
 } from '../lib/localMockData'
 import { getHanwhaPlayerPhotoUrl } from '../lib/kboPlayerPhotos'
-import { getLocalHanwhaEmblemUrl } from '../lib/recapBadges'
+import { getLocalHanwhaEmblemUrl, getRecapEagleUrl } from '../lib/recapBadges'
 import { evaluateRecapAchievements } from '../lib/recapAchievements'
 import {
   copyCanvasPng,
@@ -189,7 +189,7 @@ export default function YearRecapOverlay({
     if (start == null || end == null) return
     const dx = end - start
     if (Math.abs(dx) < SWIPE_THRESHOLD) return
-    if (dx > 0) go(page + 1)
+    if (dx < 0) go(page + 1)
     else go(page - 1)
   }
   const onPointerDown = (e) => {
@@ -204,7 +204,7 @@ export default function YearRecapOverlay({
     if (start == null) return
     const dx = e.clientX - start
     if (Math.abs(dx) < SWIPE_THRESHOLD) return
-    if (dx > 0) go(page + 1)
+    if (dx < 0) go(page + 1)
     else go(page - 1)
   }
 
@@ -297,7 +297,7 @@ export default function YearRecapOverlay({
               className="recap-track"
               style={{ transform: `translateX(-${page * 100}%)` }}
             >
-              <section className="recap-page recap-page--story">
+              <section className="recap-page recap-page--story recap-page--welcome">
                 <RecapSeasonFx variant="welcome" />
                 <div className="recap-welcome">
                   <RecapAvatar
@@ -325,7 +325,7 @@ export default function YearRecapOverlay({
                     </div>
                   ) : null}
                   <p>
-                    이제 오른쪽으로 넘기며, 나와 한화 이글스가 함께 만든 올해의
+                    이제 왼쪽으로 넘기며, 나와 한화 이글스가 함께 만든 올해의
                     이야기를 천천히 열어볼게요. 날개짓처럼 가볍게, 그래도 오래
                     남을 장면들로 채워 두었습니다.
                   </p>
@@ -542,7 +542,6 @@ export default function YearRecapOverlay({
                     avatarUrl={avatarSrc}
                     playstyles={card.playstyles}
                     winRate={card.winRate}
-                    compact
                   />
                 </RecapFinaleFit>
                 <div className="recap-card-actions">
@@ -572,6 +571,10 @@ export default function YearRecapOverlay({
           </div>
         ) : null}
 
+        {page === 0 && !loading && !error ? (
+          <img className="recap-welcome-suri" src={getRecapEagleUrl()} alt="" />
+        ) : null}
+
         <footer className="recap-nav">
           <button type="button" className="recap-ghost" disabled={page === 0} onClick={() => go(page - 1)}>
             이전
@@ -591,7 +594,7 @@ export default function YearRecapOverlay({
             </button>
           )}
         </footer>
-        <p className="recap-swipe-hint">오른쪽으로 밀어 다음 페이지를 볼 수 있어요</p>
+        <p className="recap-swipe-hint">왼쪽으로 밀어 다음 페이지를 볼 수 있어요</p>
       </div>
     </div>
   )

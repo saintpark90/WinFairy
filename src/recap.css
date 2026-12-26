@@ -175,11 +175,13 @@
 }
 
 .recap-finale-fit-inner {
+  width: min(392px, 100%);
   transform-origin: center center;
   will-change: transform;
 }
 
 .recap-page--finale .fut-card-stage {
+  width: 100%;
   margin-top: 0;
 }
 
@@ -193,6 +195,10 @@
   flex: 0 0 auto;
 }
 
+.recap-page--welcome {
+  overflow: auto;
+}
+
 .recap-page--story {
   position: relative;
 }
@@ -204,12 +210,12 @@
 
 .recap-welcome {
   text-align: center;
-  padding: 52px 8px 8px;
+  padding: 12px 8px 156px;
 }
 
 .recap-welcome p {
   color: #b7c0ce;
-  line-height: 1.65;
+  line-height: 1.55;
 }
 
 .recap-welcome-chips {
@@ -282,13 +288,15 @@
   animation-delay: 1.4s;
 }
 
-.recap-fx-eagle {
+.recap-welcome-suri {
   position: absolute;
-  top: 6px;
   left: 50%;
-  width: min(156px, 46%);
+  bottom: 86px;
+  z-index: 3;
+  width: min(124px, 38%);
   height: auto;
   object-fit: contain;
+  pointer-events: none;
   transform: translateX(-50%);
   filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45));
   animation: recap-eagle-float 5.6s ease-in-out infinite;
@@ -918,6 +926,65 @@
     width: 100%;
   }
 
+  .recap-page--welcome {
+    overflow: auto;
+  }
+
+  .recap-welcome {
+    padding: 8px 4px 156px;
+  }
+
+  .recap-welcome .recap-avatar {
+    width: 84px;
+    height: 84px;
+    margin-bottom: 8px;
+  }
+
+  .recap-page--welcome h2 {
+    font-size: 1.28rem;
+    margin-bottom: 8px;
+  }
+
+  .recap-welcome p {
+    margin: 0 0 8px;
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+
+  .recap-welcome-chips {
+    margin: 2px 0 8px;
+  }
+
+  .recap-welcome-suri {
+    width: 108px;
+    bottom: 80px;
+  }
+
+  .recap-page--finale {
+    padding-top: 4px;
+    padding-bottom: 6px;
+  }
+
+  .recap-page--finale h2 {
+    font-size: 1.12rem;
+    margin: 2px 0;
+  }
+
+  .recap-page--finale .recap-lead {
+    margin-bottom: 2px;
+    font-size: 0.88rem;
+  }
+
+  .recap-page--finale .recap-card-actions,
+  .recap-page--finale .recap-finish {
+    margin-top: 6px;
+  }
+
+  .recap-page--finale .recap-primary,
+  .recap-page--finale .recap-ghost {
+    padding: 8px 12px;
+  }
+
   .recap-ach-grid {
     grid-template-columns: 1fr;
   }
@@ -940,7 +1007,7 @@
 @media (prefers-reduced-motion: reduce) {
   .fut-card-foil,
   .recap-fx-light,
-  .recap-fx-eagle,
+  .recap-welcome-suri,
   .recap-fx-ball,
   .recap-fx-spark,
   .recap-month-bars i {
