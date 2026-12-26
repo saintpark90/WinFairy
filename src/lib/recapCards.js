@@ -94,37 +94,90 @@ const pickAttribute = (recap) => {
   return { type: '노말', emoji: '⚾', color: '#b45309' }
 }
 
-const pickCardName = (recap, displayName) => {
+const attendedStadium = (recap, keyword) =>
+  (recap.stats?.byStadium || []).some(
+    (row) => row.total > 0 && String(row.label || '').includes(keyword),
+  )
+
+const attendedAutumn = (recap) =>
+  (recap.monthRows || []).some((row) => Number(row.month) >= 9 && row.count > 0)
+
+const pickFromNames = (names, seed) => {
+  const unique = [...new Set(names.filter(Boolean))]
+  if (!unique.length) return CARD_NAME_CATALOG[hashString(seed) % CARD_NAME_CATALOG.length]
+  return unique[hashString(seed) % unique.length]
+}
+
+const pickCardName = (recap, displayName, userId) => {
+  const games = recap.summary.totalGames || 0
+  const winRate = recap.summary.winRate || 0
   const bestPlayer = recap.bestPlayer?.playerName
   const hunt = recap.topHunt
-  if (recap.ranks.winRateRank === 1 && recap.summary.totalGames >= 5) return 'The 승리요정'
+  const seed = `${userId || displayName || 'fan'}:${recap.season || ''}:${games}:name`
+
+  if (games === 0) {
+    return pickFromNames(['한화 패밀리', '더그아웃 친구', '승리요정의 후예'], seed)
+  }
+  if (recap.ranks.winRateRank === 1 && games >= 5) return 'The 승리요정'
   if (recap.ranks.lossRank === 1 && recap.summary.losses >= 3) return '스파이'
   if (recap.summary.losses === 0 && recap.summary.wins >= 5) return '무패 신화'
-  if (bestPlayer && recap.summary.totalGames >= 3) return `${bestPlayer}의 수호자`
-  if (hunt?.wins >= 2) return `${hunt.team} 슬레이어`
-  if (recap.bestOpponent?.label) return `${recap.bestOpponent.label} 슬레이어`
-  if (recap.summary.winRate >= 90) return '야구의 신'
-  if (recap.summary.winRate >= 80) return '승리 부적'
-  if (recap.summary.winRate >= 70) return 'The 승리요정'
-  if (recap.summary.winRate < 20 && recap.summary.totalGames >= 3) return '스파이'
-  if (recap.summary.winRate < 35 && recap.summary.totalGames >= 3) return '보살팬'
-  if (recap.summary.winRate >= 48 && recap.summary.winRate <= 55) return '황금 밸런스'
-  if (recap.winStreak >= 4) return '연승 마법사'
-  if (recap.summary.totalGames >= 30) return '시즌 개근 후보'
-  if (recap.summary.totalGames >= 20) return '직관 수집가'
-  if (recap.stadiumCount >= 6) return '전국 구장 탐험가'
-  if (recap.awayGames >= 5) return '원정 기사'
-  if (recap.homeGames >= 8) return '대전 성주'
-  if (recap.homeWins >= 4) return '홈 수호신'
-  if (recap.weekendCount >= 6) return '주말 요정'
-  if (recap.weekdayCount >= 6) return '평일 전사'
-  if (recap.closeWins >= 2) return '클러치 요정'
-  if (recap.bestPlayer?.positionType === 'pitcher') return '마운드 수호자'
-  if (recap.attendedOpening && recap.attendedFinale) return '이글스 항해사'
-  if (recap.summary.totalGames === 0) return '한화 패밀리'
-  if (recap.summary.winRate < 50) return '반등 연금술사'
-  const fallback = CARD_NAME_CATALOG[hashString(displayName || 'fan') % CARD_NAME_CATALOG.length]
-  return fallback
+
+  const names = []
+  const add = (name) => {
+    if (name) names.push(name)
+  }
+
+  if (bestPlayer && games >= 3) add(`${bestPlayer}의 수호자`)
+  if (hunt?.wins >= 2) add(`${hunt.team} 슬레이어`)
+  if (recap.bestOpponent?.label) add(`${recap.bestOpponent.label} 슬레이어`)
+  if (winRate >= 90) add('야구의 신')
+  if (winRate >= 80) add('승리 부적')
+  if (winRate >= 65) add('승리요정의 후예')
+  if (winRate < 35 && games >= 3) add('보살팬')
+  if (winRate >= 45 && winRate <= 55) add('황금 밸런스')
+  if (winRate < 50) add('반등 연금술사')
+  if (recap.winStreak >= 3) add('연승 마법사')
+  if (games >= 20) add('시즌 개근 후보')
+  if (games >= 10) add('직관 수집가')
+  if (recap.stadiumCount >= 4) add('전국 구장 탐험가')
+  if (recap.stadiumCount >= 2) add('한화 이글스의 날개')
+  if (recap.awayGames >= 2) add('원정 기사')
+  if (recap.awayGames >= 1) add('외야 바람의 아이')
+  if (recap.awayGames >= 1 || recap.stadiumCount >= 2) add('직관 여행자')
+  if (attendedStadium(recap, '잠실')) add('잠실 원정대장')
+  if (recap.homeGames >= 5) add('대전 성주')
+  if (recap.homeWins >= 2) add('홈 수호신')
+  if (recap.homeGames >= 2) add('응원석의 등대')
+  if (recap.weekendCount >= 3) add('주말 요정')
+  if (recap.weekdayCount >= 3) add('평일 전사')
+  if (recap.closeWins >= 1) add('클러치 요정')
+  if (recap.closeWins >= 1 || recap.summary.draws >= 1) add('끝내기 증인')
+  if (recap.bestPlayer?.positionType === 'pitcher') add('마운드 수호자')
+  if ((recap.players || []).some((player) => player.positionType === 'pitcher')) add('불펜의 수호령')
+  if (recap.bestPlayer?.positionType === 'batter') add('라인업 점쟁이')
+  if ((recap.players || []).some((player) => player.positionType === 'pitcher')) add('독수리 조련사')
+  if (recap.attendedOpening || recap.attendedFinale) add('이글스 항해사')
+  if (attendedAutumn(recap)) add('가을야구 기원사')
+  if (recap.closeWins >= 1 || recap.summary.draws >= 1 || games >= 5) add('스코어보드 점술가')
+  if (games >= 1) add('더그아웃 친구')
+
+  const flavor = [
+    '한화 이글스의 날개',
+    '독수리 조련사',
+    '승리요정의 후예',
+    '직관 여행자',
+    '스코어보드 점술가',
+    '응원석의 등대',
+    '라인업 점쟁이',
+    '외야 바람의 아이',
+    '더그아웃 친구',
+  ].filter((name) => !names.includes(name))
+  if (flavor.length) {
+    add(flavor[hashString(`${seed}:flavor-a`) % flavor.length])
+    add(flavor[hashString(`${seed}:flavor-b`) % flavor.length])
+  }
+
+  return pickFromNames(names, seed)
 }
 
 const clamp = (min, max, value) => Math.max(min, Math.min(max, value))
@@ -389,7 +442,7 @@ export function buildRecapCard(recap, { userId, displayName, achievements } = {}
 
   return {
     kind: 'fan',
-    name: pickCardName(recap, displayName),
+    name: pickCardName(recap, displayName, userId),
     trainer: displayName,
     position: 'FAN',
     ovr,
