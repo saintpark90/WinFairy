@@ -149,6 +149,50 @@
   line-height: 1.5;
 }
 
+.recap-page--finale {
+  overflow: hidden;
+  justify-content: flex-start;
+  min-height: 0;
+}
+
+.recap-page--finale h2 {
+  font-size: 1.35rem;
+  margin-bottom: 4px;
+}
+
+.recap-page--finale .recap-lead {
+  margin-bottom: 6px;
+}
+
+.recap-finale-fit {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.recap-finale-fit-inner {
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.recap-page--finale .fut-card-stage {
+  margin-top: 0;
+}
+
+.recap-page--finale .recap-card-actions {
+  margin-top: 8px;
+  flex: 0 0 auto;
+}
+
+.recap-page--finale .recap-finish {
+  margin-top: 8px;
+  flex: 0 0 auto;
+}
+
 .recap-page--story {
   position: relative;
 }

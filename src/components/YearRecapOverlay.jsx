@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import RecapAchievementIcon from './RecapAchievementIcon'
 import RecapAvatar from './RecapAvatar'
+import RecapFinaleFit from './RecapFinaleFit'
 import RecapFutCard from './RecapFutCard'
 import RecapSeasonFx from './RecapSeasonFx'
 import { fetchAttendanceLeaderboard } from '../lib/leaderboard'
@@ -531,17 +532,19 @@ export default function YearRecapOverlay({
                 />
               </section>
 
-              <section className="recap-page">
+              <section className="recap-page recap-page--finale">
                 <p className="recap-kicker">THANK YOU</p>
                 <h2 className="do-hyeon-regular">한 해 동안 수다방과 함께 해주셔서 감사합니다.</h2>
                 <p className="recap-lead">내년에도 잘 지내봐요.</p>
-                <RecapFutCard
-                  card={card}
-                  avatarUrl={avatarSrc}
-                  playstyles={card.playstyles}
-                  winRate={card.winRate}
-                  compact
-                />
+                <RecapFinaleFit>
+                  <RecapFutCard
+                    card={card}
+                    avatarUrl={avatarSrc}
+                    playstyles={card.playstyles}
+                    winRate={card.winRate}
+                    compact
+                  />
+                </RecapFinaleFit>
                 <div className="recap-card-actions">
                   <button
                     type="button"
