@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+  <defs>
+    <linearGradient id="mjamsil" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#c7d2fe"/>
+      <stop offset="38%" stop-color="#3730a3"/>
+      <stop offset="72%" stop-color="#1e1b4b"/>
+      <stop offset="100%" stop-color="#818cf8"/>
+    </linearGradient>
+    <linearGradient id="ijamsil" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#14143a"/>
+      <stop offset="100%" stop-color="#0b0b1c"/>
+    </linearGradient>
+  </defs>
+  <polygon points="48,4 86,26 86,70 48,92 10,70 10,26" fill="url(#mjamsil)" />
+  <polygon points="48,12 78,30 78,66 48,84 18,66 18,30" fill="url(#ijamsil)" />
+  <polygon points="48,12 78,30 78,66 48,84 18,66 18,30" fill="none" stroke="#c7d2fe" stroke-opacity="0.45" stroke-width="1"/>
+  <path stroke="#e0e7ff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round" d="M30 58 L48 28 L66 58"/><path stroke="#e0e7ff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round" d="M38 58 H58"/>
+</svg>

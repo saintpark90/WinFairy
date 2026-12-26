@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+  <defs>
+    <linearGradient id="mfirst-win" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8e7b0"/>
+      <stop offset="38%" stop-color="#c9a227"/>
+      <stop offset="72%" stop-color="#7a5a12"/>
+      <stop offset="100%" stop-color="#f3d98a"/>
+    </linearGradient>
+    <linearGradient id="ifirst-win" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3a2a0c"/>
+      <stop offset="100%" stop-color="#1a1408"/>
+    </linearGradient>
+  </defs>
+  <polygon points="48,4 86,26 86,70 48,92 10,70 10,26" fill="url(#mfirst-win)" />
+  <polygon points="48,12 78,30 78,66 48,84 18,66 18,30" fill="url(#ifirst-win)" />
+  <polygon points="48,12 78,30 78,66 48,84 18,66 18,30" fill="none" stroke="#f8e7b0" stroke-opacity="0.45" stroke-width="1"/>
+  <path stroke="#f6e7b4" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round" d="M30 48 L42 60 L68 32"/>
+</svg>

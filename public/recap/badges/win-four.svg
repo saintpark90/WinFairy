@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+  <defs>
+    <linearGradient id="mwin-four" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fecaca"/>
+      <stop offset="38%" stop-color="#ef4444"/>
+      <stop offset="72%" stop-color="#991b1b"/>
+      <stop offset="100%" stop-color="#fca5aa"/>
+    </linearGradient>
+    <linearGradient id="iwin-four" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2a1010"/>
+      <stop offset="100%" stop-color="#160808"/>
+    </linearGradient>
+  </defs>
+  <polygon points="48,4 86,26 86,70 48,92 10,70 10,26" fill="url(#mwin-four)" />
+  <polygon points="48,12 78,30 78,66 48,84 18,66 18,30" fill="url(#iwin-four)" />
+  <polygon points="48,12 78,30 78,66 48,84 18,66 18,30" fill="none" stroke="#fecaca" stroke-opacity="0.45" stroke-width="1"/>
+  <path fill="#fee2e2" d="M48 22 C58 36 66 40 62 54 C60 62 54 68 48 70 C42 68 36 62 34 54 C30 40 40 34 48 22 Z"/>
+</svg>

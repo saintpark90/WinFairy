@@ -1,17 +1,23 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import RecapAchievementIcon from './RecapAchievementIcon'
-import RecapPlayerPhoto from './RecapPlayerPhoto'
-import RecapPokemonCard from './RecapPokemonCard'
+import RecapFutCard from './RecapFutCard'
 import { fetchAttendanceLeaderboard } from '../lib/leaderboard'
+import { isLocalMockUser } from '../lib/localDev'
+import {
+  getLocalMockAttendance,
+  getLocalMockLeaderboard,
+  getLocalMockMatches,
+} from '../lib/localMockData'
 import { getHanwhaPlayerPhotoUrl } from '../lib/kboPlayerPhotos'
+import { getLocalHanwhaEmblemUrl } from '../lib/recapBadges'
 import { evaluateRecapAchievements } from '../lib/recapAchievements'
 import {
   copyCanvasPng,
   downloadCanvasPng,
   renderRecapCardCanvas,
 } from '../lib/recapCardExport'
-import { buildRecapCard } from '../lib/recapCards'
+import { buildPlayerFutCard, buildRecapCard } from '../lib/recapCards'
 import {
   clearRecapResume,
   getRecapSeasonYear,
@@ -19,7 +25,6 @@ import {
   writeRecapSeen,
 } from '../lib/recapSeason'
 import { buildYearRecap } from '../lib/recapStats'
-import { formatBattingAvg, formatEra, formatWpa } from '../lib/stats'
 import { supabase } from '../lib/supabase'
 import { getOpponentTeamLogoUrl } from '../lib/teamLogos'
 import {
@@ -39,33 +44,12 @@ const formatMd = (iso) => {
   return `${d.getMonth() + 1}월 ${d.getDate()}일`
 }
 
-function PlayerHighlight({ player, tone }) {
-  if (!player) {
+function PlayerHighlight({ player, tone, winRate }) {
+  const card = buildPlayerFutCard(player, tone)
+  if (!card) {
     return <p className="recap-empty">직관 경기 선수 기록이 아직 부족합니다.</p>
   }
-  const isPitcher = player.positionType === 'pitcher'
-  return (
-    <div className={`recap-player-hero recap-player-hero--${tone}`}>
-      <RecapPlayerPhoto playerName={player.playerName} alt={player.playerName} />
-      <div>
-        <p className="recap-kicker">{isPitcher ? '투수' : '타자'}</p>
-        <h3 className="do-hyeon-regular">{player.playerName}</h3>
-        <p className="recap-player-meta">
-          직관 {player.games}경기 · 기여도 {formatWpa(player.impact)} · WPA {formatWpa(player.wpa)}
-        </p>
-        {isPitcher ? (
-          <p className="recap-player-meta">
-            ERA {formatEra(player.era)} · 탈삼진 {player.strikeouts ?? 0}
-          </p>
-        ) : (
-          <p className="recap-player-meta">
-            타율 {formatBattingAvg(player.battingAvg)} · {player.hits}안타 {player.homeRuns}홈런{' '}
-            {player.rbi}타점
-          </p>
-        )}
-      </div>
-    </div>
-  )
+  return <RecapFutCard card={card} playerName={player.playerName} winRate={winRate} />
 }
 
 export default function YearRecapOverlay({
@@ -110,10 +94,10 @@ export default function YearRecapOverlay({
     ;(async () => {
       setLoading(true)
       setError('')
-      if (!supabase) {
-        setAttendanceRecords([])
-        setAllMatches([])
-        setLeaderboardRows([])
+      if (!supabase || isLocalMockUser(userId)) {
+        setAttendanceRecords(getLocalMockAttendance())
+        setAllMatches(getLocalMockMatches())
+        setLeaderboardRows(getLocalMockLeaderboard())
         setLoading(false)
         return
       }
@@ -174,8 +158,8 @@ export default function YearRecapOverlay({
   )
   const achievements = useMemo(() => evaluateRecapAchievements(recap), [recap])
   const card = useMemo(
-    () => buildRecapCard(recap, { userId, displayName }),
-    [recap, userId, displayName],
+    () => buildRecapCard(recap, { userId, displayName, achievements }),
+    [recap, userId, displayName, achievements],
   )
 
   const go = useCallback((next) => {
@@ -227,8 +211,14 @@ export default function YearRecapOverlay({
     setCardBusy(true)
     setCardMessage('')
     try {
+      const photoNames = card.photoPlayers?.length
+        ? card.photoPlayers
+        : [recap.bestPlayer?.playerName].filter(Boolean)
       return await renderRecapCardCanvas(card, {
-        playerPhotoUrl: getHanwhaPlayerPhotoUrl(recap.bestPlayer?.playerName),
+        playerPhotoUrl: getHanwhaPlayerPhotoUrl(photoNames[0]),
+        playerPhotoUrls: photoNames.map((name) => getHanwhaPlayerPhotoUrl(name)),
+        emblemUrl: getLocalHanwhaEmblemUrl(),
+        winRate: card.winRate,
       })
     } finally {
       setCardBusy(false)
@@ -256,6 +246,28 @@ export default function YearRecapOverlay({
   }
 
   const opponentRows = recap.stats.byOpponent.filter((row) => row.total > 0)
+  const rankedOpponents = [...opponentRows].sort(
+    (a, b) => b.winRate - a.winRate || b.wins - a.wins || b.total - a.total || a.label.localeCompare(b.label, 'ko'),
+  )
+  const bestOpponent = rankedOpponents[0] ?? null
+  const worstOpponent = rankedOpponents.length
+    ? [...rankedOpponents].sort(
+        (a, b) => a.winRate - b.winRate || b.losses - a.losses || b.total - a.total || a.label.localeCompare(b.label, 'ko'),
+      )[0]
+    : null
+  const hasBatchim = (name) => {
+    const code = String(name || '').slice(-1).charCodeAt(0)
+    return code >= 0xac00 && code <= 0xd7a3 && (code - 0xac00) % 28 !== 0
+  }
+  const wasTeam = (name) => `${name}${hasBatchim(name) ? '이었어요' : '였어요'}`
+  const wasTeamAnd = (name) => `${name}${hasBatchim(name) ? '이었고' : '였고'}`
+  const opponentStory = (() => {
+    if (!bestOpponent) return ''
+    if (!worstOpponent || bestOpponent.label === worstOpponent.label) {
+      return `올해 함께한 상대는 ${wasTeamAnd(bestOpponent.label)}, 승률 ${bestOpponent.winRate}%로 그 팀과의 하루하루가 오래 남을 것 같아요.`
+    }
+    return `올해 나와 함께했을 때 가장 승률이 높았던 팀은 ${wasTeam(bestOpponent.label)}. ${bestOpponent.wins}승 ${bestOpponent.losses}패, ${bestOpponent.winRate}%의 기운이 참 든든했답니다. 반대로 가장 승률이 낮았던 팀은 ${wasTeamAnd(worstOpponent.label)}, ${worstOpponent.wins}승 ${worstOpponent.losses}패로 조금 아쉬운 날이 더 많았어요. 그래도 그 경기들까지 함께해 준 마음이 올해를 더 따뜻하게 만들어 주었습니다.`
+  })()
 
   return (
     <div className="recap-overlay" role="dialog" aria-modal="true" aria-label={`${season} 시즌 리캡`}>
@@ -375,6 +387,7 @@ export default function YearRecapOverlay({
                 {recap.ranks.winRateRank ? (
                   <p className="recap-lead">수다방 승률 순위 {recap.ranks.winRateRank}위</p>
                 ) : null}
+                {opponentStory ? <p className="recap-lead recap-story">{opponentStory}</p> : null}
                 <ul className="recap-opponent-list">
                   {opponentRows.length ? (
                     opponentRows.map((row) => {
@@ -407,6 +420,7 @@ export default function YearRecapOverlay({
                   key={recap.bestPlayer?.playerName || 'best'}
                   player={recap.bestPlayer}
                   tone="best"
+                  winRate={recap.summary.winRate}
                 />
               </section>
 
@@ -421,6 +435,7 @@ export default function YearRecapOverlay({
                   key={recap.worstPlayer?.playerName || 'worst'}
                   player={recap.worstPlayer}
                   tone="worst"
+                  winRate={recap.summary.winRate}
                 />
               </section>
 
@@ -463,12 +478,13 @@ export default function YearRecapOverlay({
               </section>
 
               <section className="recap-page">
-                <p className="recap-kicker">TRAINER CARD</p>
+                <p className="recap-kicker">ITEM CARD</p>
                 <h2 className="do-hyeon-regular">올해의 승리요정 카드</h2>
-                <RecapPokemonCard
+                <RecapFutCard
                   card={card}
                   avatarUrl={avatarSrc}
-                  playerName={recap.bestPlayer?.playerName}
+                  playstyles={card.playstyles}
+                  winRate={card.winRate}
                 />
               </section>
 
@@ -476,10 +492,11 @@ export default function YearRecapOverlay({
                 <p className="recap-kicker">THANK YOU</p>
                 <h2 className="do-hyeon-regular">한 해 동안 수다방과 함께 해주셔서 감사합니다.</h2>
                 <p className="recap-lead">내년에도 잘 지내봐요.</p>
-                <RecapPokemonCard
+                <RecapFutCard
                   card={card}
                   avatarUrl={avatarSrc}
-                  playerName={recap.bestPlayer?.playerName}
+                  playstyles={card.playstyles}
+                  winRate={card.winRate}
                   compact
                 />
                 <div className="recap-card-actions">

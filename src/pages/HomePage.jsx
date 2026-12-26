@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import WpaInfoHeader from '../components/WpaInfoHeader'
 import { supabase } from '../lib/supabase'
+import { isLocalMockUser } from '../lib/localDev'
+import { getLocalMockAttendance, getLocalMockMatches } from '../lib/localMockData'
 import { buildDailyPlayerPicks, getKstDateKey } from '../lib/dailyPlayerPicks'
 import {
   buildDashboardStats,
@@ -191,8 +193,10 @@ function HomePage({ userId, userDisplayName }) {
 
   useEffect(() => {
     const fetchData = async () => {
-      if (!supabase) {
-        setError('Supabase 환경변수가 비어 있어 데이터를 불러올 수 없습니다.')
+      if (!supabase || isLocalMockUser(userId)) {
+        setAttendanceRecords(getLocalMockAttendance())
+        setAllMatches(getLocalMockMatches())
+        setError('')
         setLoading(false)
         return
       }

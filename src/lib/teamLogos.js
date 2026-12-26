@@ -27,3 +27,20 @@ export function getOpponentTeamLogoUrl(label) {
   }
   return null
 }
+
+export function getHanwhaTeamLogoUrl() {
+  return getOpponentTeamLogoUrl('한화')
+}
+
+export const TEAM_EMBLEM_FILES = {
+  LG: 'LG',
+  두산: 'OB',
+  KIA: 'HT',
+  롯데: 'LT',
+  삼성: 'SS',
+  키움: 'WO',
+  SSG: 'SK',
+  KT: 'KT',
+  NC: 'NC',
+  한화: 'HH',
+}

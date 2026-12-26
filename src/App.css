@@ -2432,6 +2432,21 @@ button {
   font-size: 0.95rem;
 }
 
+.local-login-button {
+  margin-top: 10px;
+  width: 100%;
+  max-width: min(400px, 100%);
+  min-height: 52px;
+  padding: 0 16px;
+  background: #ea580c;
+  color: #fff;
+  border: 0;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 .kakao-login-button {
   margin-top: 10px;
   width: 100%;

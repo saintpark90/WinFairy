@@ -9,6 +9,12 @@ import AppTail from './components/AppTail'
 import ThemeToggle from './components/ThemeToggle'
 import YearRecapOverlay from './components/YearRecapOverlay'
 import {
+  LOCAL_SESSION_STORAGE_KEY,
+  createLocalMockSession,
+  isLocalDevHost as checkLocalDevHost,
+  isLocalMockUser,
+} from './lib/localDev'
+import {
   getRecapSeasonYear,
   readRecapResume,
   readRecapSeen,
@@ -31,6 +37,7 @@ function LoginScreen({
   useLocalMockAuth,
   authError,
   onSubmit,
+  onLocalLogin,
 }) {
   useLoginViewportLock(true)
 
@@ -51,22 +58,24 @@ function LoginScreen({
               onSubmit()
             }}
           >
-            <div className="login-participation-wrap">
-              <input
-                id="login-participation-code"
-                className="login-participation-input"
-                type="text"
-                inputMode="numeric"
-                autoComplete="off"
-                placeholder="참여코드를 입력하세요"
-                value={participationCode}
-                onChange={(e) => {
-                  setParticipationCode(e.target.value)
-                  setParticipationCodeError('')
-                }}
-                onFocus={resetLoginScroll}
-              />
-            </div>
+            {useLocalMockAuth ? null : (
+              <div className="login-participation-wrap">
+                <input
+                  id="login-participation-code"
+                  className="login-participation-input"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  placeholder="참여코드를 입력하세요"
+                  value={participationCode}
+                  onChange={(e) => {
+                    setParticipationCode(e.target.value)
+                    setParticipationCodeError('')
+                  }}
+                  onFocus={resetLoginScroll}
+                />
+              </div>
+            )}
             {participationCodeError ? (
               <p className="error login-participation-error" role="alert">
                 {participationCodeError}
@@ -79,17 +88,23 @@ function LoginScreen({
                 {authError ? <p className="error">{authError}</p> : null}
               </>
             )}
-            <button type="submit" className="kakao-login-button">
-              <span className="kakao-icon" aria-hidden>
-                <svg viewBox="0 0 24 22" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg">
-                  <path
-                    fill="currentColor"
-                    d="M12 1C5.65 1 .5 5.05.5 10.1c0 2.75 1.42 5.2 3.65 6.85L3 21l5.15-3.4c1.15.25 2.35.4 3.85.4 6.35 0 11.5-4.05 11.5-9.1S18.35 1 12 1Z"
-                  />
-                </svg>
-              </span>
-              <span className="kakao-login-button-label">카카오톡으로 로그인</span>
-            </button>
+            {useLocalMockAuth ? (
+              <button type="button" className="local-login-button" onClick={onLocalLogin}>
+                로컬 로그인
+              </button>
+            ) : (
+              <button type="submit" className="kakao-login-button">
+                <span className="kakao-icon" aria-hidden>
+                  <svg viewBox="0 0 24 22" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                      fill="currentColor"
+                      d="M12 1C5.65 1 .5 5.05.5 10.1c0 2.75 1.42 5.2 3.65 6.85L3 21l5.15-3.4c1.15.25 2.35.4 3.85.4 6.35 0 11.5-4.05 11.5-9.1S18.35 1 12 1Z"
+                    />
+                  </svg>
+                </span>
+                <span className="kakao-login-button-label">카카오톡으로 로그인</span>
+              </button>
+            )}
           </form>
         </div>
         <AppTail className="login-tail" />
@@ -199,25 +214,23 @@ function App() {
     || session?.user?.user_metadata?.full_name
     || session?.user?.email?.split('@')[0]
     || '사용자'
-  const isLocalDevHost =
-    window.location.hostname === 'localhost' ||
-    window.location.hostname === '127.0.0.1'
-  const localSessionStorageKey = 'winfairy-local-session'
-  const useLocalMockAuth = isLocalDevHost && !supabase
+  const isLocalDevHost = checkLocalDevHost()
+  const localSessionStorageKey = LOCAL_SESSION_STORAGE_KEY
+  const useLocalMockAuth = isLocalDevHost
 
   useEffect(() => {
     const initAuth = async () => {
-      if (useLocalMockAuth) {
+      if (isLocalDevHost) {
         const storedSession = window.localStorage.getItem(localSessionStorageKey)
         if (storedSession) {
           try {
             setSession(JSON.parse(storedSession))
+            setAuthLoading(false)
+            return
           } catch {
             window.localStorage.removeItem(localSessionStorageKey)
           }
         }
-        setAuthLoading(false)
-        return
       }
 
       if (!supabase) {
@@ -232,7 +245,7 @@ function App() {
 
     initAuth()
 
-    if (useLocalMockAuth || !supabase) {
+    if (!supabase) {
       return undefined
     }
 
@@ -245,7 +258,7 @@ function App() {
     return () => {
       authListener.subscription.unsubscribe()
     }
-  }, [useLocalMockAuth])
+  }, [isLocalDevHost])
 
   const profileSyncKey = useMemo(() => {
     if (!session?.user) return ''
@@ -259,7 +272,7 @@ function App() {
   }, [session?.user])
 
   useEffect(() => {
-    if (!session?.user || useLocalMockAuth || !supabase) return
+    if (!session?.user || isLocalMockUser(session.user) || !supabase) return
     if (!isAuthUserUuid(session.user.id)) return
 
     const { displayName, avatarUrl } = getUserDisplayFields(session.user)
@@ -288,7 +301,7 @@ function App() {
   }, [profileSyncKey, useLocalMockAuth])
 
   useEffect(() => {
-    if (!session?.user?.id || useLocalMockAuth || !supabase) {
+    if (!session?.user?.id || isLocalMockUser(session.user) || !supabase) {
       setSessionReady(true)
       return undefined
     }
@@ -329,6 +342,15 @@ function App() {
     [],
   )
 
+  const signInLocal = () => {
+    if (!isLocalDevHost) return
+    const mockSession = createLocalMockSession()
+    window.localStorage.setItem(localSessionStorageKey, JSON.stringify(mockSession))
+    setSession(mockSession)
+    setAuthError('')
+    setParticipationCodeError('')
+  }
+
   const signInWithKakao = async () => {
     const trimmed = participationCode.trim()
     if (trimmed !== PARTICIPATION_CODE) {
@@ -338,19 +360,8 @@ function App() {
     }
     setParticipationCodeError('')
 
-    if (useLocalMockAuth) {
-      const mockSession = {
-        user: {
-          id: 'local-kakao-user',
-          email: 'local-kakao@example.com',
-          user_metadata: {
-            nickname: '로컬테스트',
-          },
-        },
-      }
-      window.localStorage.setItem(localSessionStorageKey, JSON.stringify(mockSession))
-      setSession(mockSession)
-      setAuthError('')
+    if (isLocalDevHost && !supabase) {
+      signInLocal()
       return
     }
 
@@ -368,7 +379,7 @@ function App() {
   }
 
   const signOut = async () => {
-    if (useLocalMockAuth) {
+    if (isLocalMockUser(session?.user)) {
       window.localStorage.removeItem(localSessionStorageKey)
       setSession(null)
       return
@@ -403,6 +414,7 @@ function App() {
               useLocalMockAuth={useLocalMockAuth}
               authError={authError}
               onSubmit={signInWithKakao}
+              onLocalLogin={signInLocal}
             />
           }
         />

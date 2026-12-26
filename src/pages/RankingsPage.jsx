@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { fetchAttendanceLeaderboard } from '../lib/leaderboard'
 import { LEADERBOARD_UPDATED_EVENT } from '../lib/refreshLeaderboard'
 import { supabase } from '../lib/supabase'
+import { isLocalMockUser } from '../lib/localDev'
+import { getLocalMockLeaderboard } from '../lib/localMockData'
 import { optimizeAvatarUrl, normalizeAvatarUrl } from '../lib/userDisplay'
 
 const RANKINGS_AVATAR_PX = 40
@@ -387,8 +389,9 @@ function RankingsPage({ userId }) {
     let cancelled = false
 
     const load = async ({ background = false } = {}) => {
-      if (!supabase) {
-        setError('Supabase 환경변수가 비어 있어 순위를 불러올 수 없습니다.')
+      if (!supabase || isLocalMockUser(userId)) {
+        setRows(getLocalMockLeaderboard())
+        setError('')
         setLoading(false)
         return
       }
@@ -421,7 +424,7 @@ function RankingsPage({ userId }) {
       cancelled = true
       window.removeEventListener(LEADERBOARD_UPDATED_EVENT, onRefresh)
     }
-  }, [])
+  }, [userId])
 
   const handleSort = useCallback((key) => {
     if (key === sortKey) {

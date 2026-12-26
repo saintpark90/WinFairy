@@ -373,6 +373,20 @@ export const formatWpa = (value) => {
   return String(value)
 }
 
+/** OPS — 소수 셋째 자리 고정 (예: 0.850) */
+export const formatOps = (value) => {
+  if (value == null || Number.isNaN(value)) return '-'
+  if (typeof value === 'number') return value.toFixed(3)
+  return String(value)
+}
+
+/** WHIP — 소수 둘째 자리 고정 (예: 1.20) */
+export const formatWhip = (value) => {
+  if (value == null || Number.isNaN(value)) return '-'
+  if (typeof value === 'number') return value.toFixed(2)
+  return String(value)
+}
+
 /** 직관 경기 타수·안타 합으로 타율 계산 (KBO 박스 타율 열은 시즌 누적값인 경우가 많음) */
 export const aggregateBattingAvgFromTotals = (hits, atBats) => {
   if (atBats == null || atBats <= 0) return null

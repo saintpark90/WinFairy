@@ -58,6 +58,11 @@ export const CARD_NAME_CATALOG = [
   '더그아웃 친구',
 ]
 
+export const CARD_FX_COUNT = 10
+
+const pickFxIndex = (userId, recap) =>
+  hashString(`${userId || 'fan'}:${recap.season}:${recap.summary?.totalGames || 0}:fx`) % CARD_FX_COUNT
+
 const pickBackground = (recap, userId) => {
   if (recap.ranks.winRateRank === 1) return CARD_BACKGROUNDS[2]
   if (recap.ranks.lossRank === 1) return CARD_BACKGROUNDS[6]
@@ -122,7 +127,247 @@ const pickCardName = (recap, displayName) => {
   return fallback
 }
 
-export function buildRecapCard(recap, { userId, displayName }) {
+const clamp = (min, max, value) => Math.max(min, Math.min(max, value))
+
+const rarityFromOvr = (ovr, special = false) => {
+  if (special || ovr >= 88) return 'gold'
+  if (ovr >= 74) return 'silver'
+  return 'bronze'
+}
+
+const fanOvr = (recap) => {
+  const winRate = recap.summary.winRate || 0
+  const games = recap.summary.totalGames || 0
+  if (games === 0) return 61
+  return clamp(
+    48,
+    99,
+    Math.round(50 + winRate * 0.38 + Math.min(games, 36) * 0.32 + recap.winStreak * 0.9),
+  )
+}
+
+const playerOvr = (player, tone) => {
+  if (!player) return tone === 'worst' ? 58 : 72
+  if (player.positionType === 'pitcher') {
+    const era = player.era ?? 6
+    const so = player.strikeouts ?? 0
+    const raw = 92 - era * 4.2 + Math.min(so, 40) * 0.28 + Math.min(player.games, 12) * 0.4
+    return clamp(42, 99, Math.round(tone === 'worst' ? Math.min(raw, 68) : raw))
+  }
+  const avg = player.battingAvg ?? 0.2
+  const ops = player.ops ?? avg + 0.3
+  const raw =
+    46 + avg * 90 + ops * 18 + (player.homeRuns || 0) * 0.7 + (player.rbi || 0) * 0.18
+  return clamp(42, 99, Math.round(tone === 'worst' ? Math.min(raw, 67) : raw))
+}
+
+const formatRate = (value) => {
+  if (value == null || !Number.isFinite(Number(value))) return '–'
+  return Number(value).toFixed(3).replace(/^0/, '')
+}
+
+const batterCardStats = (player) => {
+  const atBats = player.atBats || 0
+  const hits = player.hits || 0
+  const walks = player.walks || 0
+  const pa = player.plateAppearances || atBats + walks
+  const doubles = player.doubles || 0
+  const triples = player.triples || 0
+  const homeRuns = player.homeRuns || 0
+  const singles = Math.max(0, hits - doubles - triples - homeRuns)
+  const totalBases = singles + doubles * 2 + triples * 3 + homeRuns * 4
+  const obp = pa > 0 ? (hits + walks) / pa : null
+  const slg = atBats > 0 ? totalBases / atBats : null
+  return [
+    { label: '경기', value: String(player.games ?? 0) },
+    { label: '타율', value: formatAvg(player.battingAvg) },
+    { label: '안타', value: String(hits) },
+    { label: '홈런', value: String(homeRuns) },
+    { label: '타점', value: String(player.rbi ?? 0) },
+    { label: '볼넷', value: String(walks) },
+    { label: '출루율', value: formatRate(obp) },
+    { label: '장타율', value: formatRate(slg) },
+    { label: 'OPS', value: player.ops == null ? '–' : Number(player.ops).toFixed(3) },
+  ]
+}
+
+const pitcherCardStats = (player) => [
+  { label: '경기', value: String(player.games ?? 0) },
+  { label: '이닝', value: formatIp(player.inningsOuts) },
+  { label: '승', value: String(player.wins ?? 0) },
+  { label: '평균자책', value: player.era == null ? '–' : Number(player.era).toFixed(2) },
+  { label: '탈삼진', value: String(player.strikeouts ?? 0) },
+  { label: 'WHIP', value: player.whip == null ? '–' : Number(player.whip).toFixed(2) },
+  { label: '세이브', value: String(player.saves ?? 0) },
+  { label: '홀드', value: String(player.holds ?? 0) },
+  { label: '피안타', value: String(player.hitsAllowed ?? 0) },
+]
+
+export function buildPlayerFutCard(player, tone = 'best') {
+  if (!player) return null
+  const isPitcher = player.positionType === 'pitcher'
+  const ovr = playerOvr(player, tone)
+  const stats = isPitcher ? pitcherCardStats(player) : batterCardStats(player)
+  return {
+    kind: 'player',
+    name: player.playerName,
+    trainer: isPitcher ? '투수' : '타자',
+    position: isPitcher ? '투수' : '타자',
+    ovr,
+    rarity: rarityFromOvr(ovr, tone === 'best' && ovr >= 85),
+    background: { id: tone === 'worst' ? 'dark-spy' : 'gold-champion', className: '' },
+    fxIndex: hashString(`${player.playerName}:${tone}`) % CARD_FX_COUNT,
+    stats,
+    flavor: `직관 ${player.games}경기 합산`,
+    playerName: player.playerName,
+    photoPlayers: [player.playerName],
+    tone,
+  }
+}
+
+const formatIp = (outs) => {
+  if (outs == null || !Number.isFinite(outs) || outs < 0) return '–'
+  const full = Math.floor(outs / 3)
+  const rem = outs % 3
+  return rem === 0 ? `${full}.0` : `${full}.${rem}`
+}
+
+const formatAvg = (avg) => {
+  if (avg == null || !Number.isFinite(Number(avg))) return '–'
+  return Number(avg).toFixed(3).replace(/^0/, '')
+}
+
+const pickBestByType = (players, type) => {
+  const pool = (players || []).filter((player) => player.positionType === type)
+  if (!pool.length) return null
+  return [...pool].sort(
+    (a, b) => b.impact - a.impact || b.games - a.games || a.playerName.localeCompare(b.playerName, 'ko'),
+  )[0]
+}
+
+const pickTopStats = (rows, count = 2) =>
+  [...rows]
+    .filter((row) => row.score > 0)
+    .sort((a, b) => b.score - a.score || a.label.localeCompare(b.label, 'ko'))
+    .slice(0, count)
+    .map(({ label, value, emblemUrl }) => ({ label, value, emblemUrl }))
+
+const batterHighlights = (batter) => {
+  if (!batter) {
+    return [
+      { label: '타자 기록', value: '–' },
+      { label: '타자 기록', value: '–' },
+    ]
+  }
+  const war = batter.war ?? Number(((batter.impact || 0) / 25).toFixed(1))
+  const picked = pickTopStats([
+    {
+      label: `${batter.playerName} 타율`,
+      value: formatAvg(batter.battingAvg),
+      score: (batter.battingAvg || 0) / 0.33,
+    },
+    {
+      label: `${batter.playerName} 홈런`,
+      value: String(batter.homeRuns ?? 0),
+      score: (batter.homeRuns || 0) / 5,
+    },
+    {
+      label: `${batter.playerName} OPS`,
+      value: batter.ops == null ? '–' : Number(batter.ops).toFixed(3),
+      score: (batter.ops || 0) / 0.9,
+    },
+    {
+      label: `${batter.playerName} WAR`,
+      value: Number(war).toFixed(1),
+      score: Number(war) / 1.4,
+    },
+  ])
+  while (picked.length < 2) picked.push({ label: '타자 기록', value: '–' })
+  return picked
+}
+
+const pitcherHighlights = (pitcher) => {
+  if (!pitcher) {
+    return [
+      { label: '투수 기록', value: '–' },
+      { label: '투수 기록', value: '–' },
+    ]
+  }
+  const eraScore = pitcher.era == null ? 0 : Math.max(0, (5.2 - pitcher.era) / 5.2)
+  const whipScore = pitcher.whip == null ? 0 : Math.max(0, (1.8 - pitcher.whip) / 1.8)
+  const picked = pickTopStats([
+    {
+      label: `${pitcher.playerName} 승`,
+      value: String(pitcher.wins ?? 0),
+      score: (pitcher.wins || 0) / 3,
+    },
+    {
+      label: `${pitcher.playerName} 평균자책`,
+      value: pitcher.era == null ? '–' : Number(pitcher.era).toFixed(2),
+      score: eraScore,
+    },
+    {
+      label: `${pitcher.playerName} 세이브`,
+      value: String(pitcher.saves ?? 0),
+      score: (pitcher.saves || 0) / 3,
+    },
+    {
+      label: `${pitcher.playerName} 홀드`,
+      value: String(pitcher.holds ?? 0),
+      score: (pitcher.holds || 0) / 4,
+    },
+    {
+      label: `${pitcher.playerName} 탈삼진`,
+      value: String(pitcher.strikeouts ?? 0),
+      score: (pitcher.strikeouts || 0) / 18,
+    },
+    {
+      label: `${pitcher.playerName} WHIP`,
+      value: pitcher.whip == null ? '–' : Number(pitcher.whip).toFixed(2),
+      score: whipScore,
+    },
+  ])
+  while (picked.length < 2) picked.push({ label: '투수 기록', value: '–' })
+  return picked
+}
+
+const bestWinStadium = (recap) => {
+  const rows = [...(recap.stats?.byStadium || [])].filter((row) => row.total > 0)
+  if (!rows.length) return null
+  return rows.sort((a, b) => b.wins - a.wins || b.winRate - a.winRate || a.label.localeCompare(b.label, 'ko'))[0]
+}
+
+export function buildFanCardStats(recap) {
+  const winRate = recap.summary?.winRate || 0
+  const games = recap.summary?.totalGames || 0
+  const batter = pickBestByType(recap.players, 'batter')
+  const pitcher = pickBestByType(recap.players, 'pitcher')
+  const stadium = bestWinStadium(recap)
+  const hunt = recap.topHunt
+  const homeRate = recap.homeRow?.winRate
+  return [
+    { label: '내 승률', value: `${winRate}%` },
+    { label: '직관', value: `${games}경기` },
+    ...batterHighlights(batter),
+    ...pitcherHighlights(pitcher),
+    {
+      label: '최다승 구장',
+      value: stadium ? `${stadium.label} ${stadium.wins}승` : '–',
+    },
+    {
+      label: '최다승 구단',
+      value: hunt ? `${hunt.team} ${hunt.wins}승` : '–',
+      emblemTeam: hunt?.team ?? null,
+    },
+    { label: '최다 연승', value: recap.winStreak ? `${recap.winStreak}연승` : '–' },
+    {
+      label: '홈 승률',
+      value: homeRate == null ? '–' : `${homeRate}%`,
+    },
+  ]
+}
+
+export function buildRecapCard(recap, { userId, displayName, achievements } = {}) {
   const winRate = recap.summary.winRate || 0
   const games = recap.summary.totalGames || 0
   const hp = Math.max(30, Math.round(40 + winRate * 1.6 + Math.min(games, 40)))
@@ -131,12 +376,25 @@ export function buildRecapCard(recap, { userId, displayName }) {
   const speed = Math.min(100, recap.attendStreak * 12 + recap.weekMax * 6)
   const luck = Math.min(100, recap.closeWins * 15 + recap.winStreak * 10 + Math.round(winRate / 2))
   const score = Math.round(winRate * 10 + games * 1.5 + recap.winStreak * 8)
+  const ovr = fanOvr(recap)
+  const special = recap.ranks?.winRateRank === 1 && games >= 5
+  const playstyles = (achievements?.unlocked ?? []).slice(0, 6).map((item) => ({
+    id: item.id,
+    icon: item.icon,
+    title: item.title,
+  }))
+  const fxIndex = pickFxIndex(userId, recap)
 
   return {
+    kind: 'fan',
     name: pickCardName(recap, displayName),
     trainer: displayName,
+    position: 'FAN',
+    ovr,
+    rarity: rarityFromOvr(ovr, special),
     attribute: pickAttribute(recap),
     background: pickBackground(recap, userId),
+    fxIndex,
     hp,
     score,
     attack,
@@ -149,6 +407,12 @@ export function buildRecapCard(recap, { userId, displayName }) {
     losses: recap.summary.losses,
     draws: recap.summary.draws,
     bestPlayer: recap.bestPlayer?.playerName ?? null,
+    photoPlayers: [
+      pickBestByType(recap.players, 'batter')?.playerName,
+      pickBestByType(recap.players, 'pitcher')?.playerName,
+    ].filter(Boolean),
+    stats: buildFanCardStats(recap),
+    playstyles,
     flavor:
       games === 0
         ? '아직 직관 기록이 없어도, 한화를 응원하는 마음은 이미 레어 카드입니다.'

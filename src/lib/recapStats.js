@@ -259,11 +259,18 @@ const aggregatePlayers = (records) => {
             rbi: 0,
             walks: 0,
             plateAppearances: 0,
+            doubles: 0,
+            triples: 0,
+            opsTotal: 0,
+            opsSamples: 0,
             earnedRuns: 0,
             inningsOuts: 0,
             wins: 0,
             saves: 0,
+            holds: 0,
             strikeouts: 0,
+            hitsAllowed: 0,
+            walksAllowed: 0,
           }
         current.games += 1
         current.impactTotal += gameContribution(player)
@@ -278,14 +285,24 @@ const aggregatePlayers = (records) => {
           current.walks += walks
           current.homeRuns += toNum(player.home_runs ?? player.hr) ?? 0
           current.rbi += toNum(player.rbi) ?? 0
+          current.doubles += toNum(player.doubles) ?? 0
+          current.triples += toNum(player.triples) ?? 0
           const pa = toNum(player.plate_appearances ?? player.pa)
           current.plateAppearances += pa != null ? pa : ab + walks
+          const ops = toNum(player.ops)
+          if (ops != null) {
+            current.opsTotal += ops
+            current.opsSamples += 1
+          }
         } else {
           current.earnedRuns += toNum(player.earned_runs ?? player.er) ?? 0
           current.inningsOuts += pitcherOuts(player)
           current.wins += toNum(player.wins) ?? 0
           current.saves += toNum(player.saves) ?? 0
+          current.holds += toNum(player.holds) ?? 0
           current.strikeouts += toNum(player.strikeouts ?? player.so) ?? 0
+          current.hitsAllowed += toNum(player.hits_allowed) ?? 0
+          current.walksAllowed += toNum(player.walks_allowed ?? player.bb) ?? 0
         }
         stats.set(key, current)
       })
@@ -300,14 +317,47 @@ const aggregatePlayers = (records) => {
       player.positionType === 'pitcher' && player.inningsOuts > 0
         ? Number(((player.earnedRuns * 27) / player.inningsOuts).toFixed(2))
         : null
+    const ops = computeOps(player)
+    const whip =
+      player.positionType === 'pitcher' && player.inningsOuts > 0
+        ? Number(
+            (
+              ((player.hitsAllowed + player.walksAllowed) * 3) /
+              player.inningsOuts
+            ).toFixed(2),
+          )
+        : null
     return {
       ...player,
       wpa: Number(player.wpaTotal.toFixed(1)),
       battingAvg,
       era,
+      ops,
+      whip,
       impact: Number(player.impactTotal.toFixed(2)),
+      war: Number((player.impactTotal / 25).toFixed(1)),
     }
   })
+}
+
+const computeOps = (player) => {
+  if (player.positionType !== 'batter') return null
+  if (player.opsSamples > 0) {
+    return Number((player.opsTotal / player.opsSamples).toFixed(3))
+  }
+  const atBats = player.atBats || 0
+  const walks = player.walks || 0
+  const hits = player.hits || 0
+  const pa = player.plateAppearances || atBats + walks
+  if (atBats <= 0 || pa <= 0) return null
+  const doubles = player.doubles || 0
+  const triples = player.triples || 0
+  const homeRuns = player.homeRuns || 0
+  const singles = Math.max(0, hits - doubles - triples - homeRuns)
+  const totalBases = singles + doubles * 2 + triples * 3 + homeRuns * 4
+  const obp = (hits + walks) / pa
+  const slg = totalBases / atBats
+  return Number((obp + slg).toFixed(3))
 }
 
 const isQualifiedPlayer = (player, attendedGames) => {

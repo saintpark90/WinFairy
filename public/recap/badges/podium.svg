@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+  <defs>
+    <linearGradient id="mpodium" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e9d5ff"/>
+      <stop offset="38%" stop-color="#a855f7"/>
+      <stop offset="72%" stop-color="#6b21a8"/>
+      <stop offset="100%" stop-color="#d8b4fe"/>
+    </linearGradient>
+    <linearGradient id="ipodium" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#241038"/>
+      <stop offset="100%" stop-color="#12081c"/>
+    </linearGradient>
+  </defs>
+  <polygon points="48,4 86,26 86,70 48,92 10,70 10,26" fill="url(#mpodium)" />
+  <polygon points="48,12 78,30 78,66 48,84 18,66 18,30" fill="url(#ipodium)" />
+  <polygon points="48,12 78,30 78,66 48,84 18,66 18,30" fill="none" stroke="#e9d5ff" stroke-opacity="0.45" stroke-width="1"/>
+  <path fill="#f3e8ff" d="M28 58 H40 V42 H28 Z M42 58 H54 V30 H42 Z M56 58 H68 V48 H56 Z"/>
+</svg>

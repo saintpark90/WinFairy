@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import { isLocalMockUser } from '../lib/localDev'
+import {
+  getLocalMockAttendedDates,
+  getLocalMockMatches,
+} from '../lib/localMockData'
 import { refreshLeaderboardCache } from '../lib/refreshLeaderboard'
 import { formatStadiumShort } from '../lib/stadiumShort'
 import { getOpponentTeamLogoUrl } from '../lib/teamLogos'
@@ -110,8 +115,18 @@ function AttendancePage({ userId, user }) {
     let cancelled = false
 
     const run = async () => {
-      if (!supabase) {
-        setCalendarError('Supabase 환경변수가 비어 있어 경기 일정을 불러올 수 없습니다.')
+      if (!supabase || isLocalMockUser(userId)) {
+        const data = getLocalMockMatches()
+        setMatches(data)
+        setAttendedSet(new Set(getLocalMockAttendedDates()))
+        setCalendarError('')
+        if (data.length > 0) {
+          setViewMonth((prev) => {
+            const first = toMonthKey(data[0].game_date)
+            const has = data.some((m) => toMonthKey(m.game_date) === prev)
+            return has ? prev : first
+          })
+        }
         setCalendarLoading(false)
         return
       }
@@ -364,8 +379,13 @@ function AttendancePage({ userId, user }) {
   }
 
   const toggleAttendanceForDate = (dateText) => {
-    if (!supabase) {
-      setActionMessage('Supabase 환경변수가 비어 있어 저장할 수 없습니다.')
+    if (!supabase || isLocalMockUser(userId)) {
+      setAttendedSet((prev) => {
+        const next = new Set(prev)
+        if (next.has(dateText)) next.delete(dateText)
+        else next.add(dateText)
+        return next
+      })
       return
     }
 
