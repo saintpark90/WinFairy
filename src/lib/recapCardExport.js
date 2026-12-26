@@ -1,9 +1,11 @@
+import { toCanvas } from 'html-to-image'
 import { getLocalHanwhaEmblemUrl, getLocalTeamEmblemUrl, getRecapBadgeUrl, getRecapFxUrl } from './recapBadges'
 import { getWinRateTheme } from './recapWinRateTheme'
 import { TEAM_EMBLEM_FILES } from './teamLogos'
 
 const CARD_W = 820
 const CARD_H = 1380
+export const RECAP_CARD_FRAME_SELECTOR = '.recap-page--finale .fut-card-frame'
 
 const loadImage = (src) =>
   new Promise((resolve) => {
@@ -290,11 +292,40 @@ export async function renderRecapCardCanvas(card, extras = {}) {
     if (badge) ctx.drawImage(badge, x, y, badgeSize, badgeSize)
   }
 
-  ctx.fillStyle = '#8b95a7'
-  ctx.font = '600 16px Oswald, sans-serif'
-  ctx.fillText('WIN FAIRY  ·  SEASON RECAP  ·  배경 Magnific', 118, CARD_H - 48)
-
   return canvas
+}
+
+const waitForFramePaint = () =>
+  new Promise((resolve) => {
+    requestAnimationFrame(() => requestAnimationFrame(resolve))
+  })
+
+export async function captureRecapCardFrame(frame) {
+  if (!frame) {
+    throw new Error('카드 화면을 찾지 못했습니다.')
+  }
+  if (document.fonts?.ready) {
+    try {
+      await document.fonts.ready
+    } catch {
+      /* ignore */
+    }
+  }
+
+  const fitInner = frame.closest('.recap-finale-fit-inner')
+  const previousTransform = fitInner?.style.transform ?? ''
+  if (fitInner) fitInner.style.transform = 'none'
+  await waitForFramePaint()
+
+  try {
+    return await toCanvas(frame, {
+      pixelRatio: 2,
+      cacheBust: true,
+      backgroundColor: '#0b0f19',
+    })
+  } finally {
+    if (fitInner) fitInner.style.transform = previousTransform
+  }
 }
 
 export async function canvasToBlob(canvas) {

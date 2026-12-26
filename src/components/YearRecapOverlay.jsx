@@ -17,10 +17,12 @@ import { getLocalHanwhaEmblemUrl, getRecapEagleUrl } from '../lib/recapBadges'
 import { evaluateRecapAchievements } from '../lib/recapAchievements'
 import {
   canvasToPngDataUrl,
+  captureRecapCardFrame,
   copyCanvasPng,
   downloadCanvasPng,
   needsLongPressImageSave,
   openPngDataUrlWindow,
+  RECAP_CARD_FRAME_SELECTOR,
   renderRecapCardCanvas,
 } from '../lib/recapCardExport'
 import { buildPlayerFutCard, buildRecapCard } from '../lib/recapCards'
@@ -216,6 +218,14 @@ export default function YearRecapOverlay({
     setCardBusy(true)
     setCardMessage('')
     try {
+      const frame = document.querySelector(RECAP_CARD_FRAME_SELECTOR)
+      if (frame) {
+        try {
+          return await captureRecapCardFrame(frame)
+        } catch {
+          /* 화면 캡처가 실패하면 기존 캔버스 렌더로 저장합니다. */
+        }
+      }
       const photoNames = card.photoPlayers?.length
         ? card.photoPlayers
         : [recap.bestPlayer?.playerName].filter(Boolean)

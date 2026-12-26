@@ -175,13 +175,13 @@
 }
 
 .recap-finale-fit-inner {
-  width: min(392px, 100%);
+  width: 392px;
   transform-origin: center center;
   will-change: transform;
 }
 
 .recap-page--finale .fut-card-stage {
-  width: 100%;
+  width: 392px;
   margin-top: 0;
 }
 
@@ -603,6 +603,7 @@
 .fut-card-frame {
   position: relative;
   width: 100%;
+  aspect-ratio: 392 / 691;
   padding: 28px 16px 34px;
   border: 2px solid var(--tier-border, #ff7a1a);
   background: var(--tier-frame-bg, #0b0f19);
