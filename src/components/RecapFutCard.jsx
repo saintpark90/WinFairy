@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import RecapAchievementIcon from './RecapAchievementIcon'
 import RecapBallpark from './RecapBallpark'
 import RecapPlayerPhoto from './RecapPlayerPhoto'
@@ -25,6 +26,7 @@ export default function RecapFutCard({
   const fxUrl = getRecapFxUrl(card.fxIndex ?? 0)
   const theme = getWinRateTheme(winRate ?? card.winRate ?? 0)
   const playerGrid = card.kind === 'player'
+  const [avatarFailed, setAvatarFailed] = useState(false)
   const slotMap = { tl: [], tr: [], bl: [], br: [] }
   badges.forEach((item, index) => {
     slotMap[BADGE_SLOTS[index] || 'br'].push(item)
@@ -89,13 +91,14 @@ export default function RecapFutCard({
                       <RecapPlayerPhoto playerName={name} alt={name} />
                     </div>
                   ))
-                ) : avatarUrl ? (
+                ) : avatarUrl && !avatarFailed ? (
                   <div className="fut-card-photo">
                     <img
                       src={avatarUrl}
                       alt=""
                       className="recap-player-photo"
                       referrerPolicy="no-referrer"
+                      onError={() => setAvatarFailed(true)}
                     />
                   </div>
                 ) : (

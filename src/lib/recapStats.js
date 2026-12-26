@@ -19,7 +19,7 @@ export const TEAM_MASCOTS = {
   롯데: { animal: '갈매기', hunter: '갈매기 사냥꾼' },
   삼성: { animal: '사자', hunter: '사자 사냥꾼' },
   키움: { animal: '영웅', hunter: '영웅 사냥꾼' },
-  SSG: { animal: '랜더', hunter: '랜더 사냥꾼' },
+  SSG: { animal: '개', hunter: '개 사냥꾼' },
   KT: { animal: '위즈', hunter: '위즈 사냥꾼' },
   NC: { animal: '공룡', hunter: '공룡 사냥꾼' },
 }

@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import RecapAchievementIcon from './RecapAchievementIcon'
+import RecapAvatar from './RecapAvatar'
 import RecapFutCard from './RecapFutCard'
+import RecapSeasonFx from './RecapSeasonFx'
 import { fetchAttendanceLeaderboard } from '../lib/leaderboard'
 import { isLocalMockUser } from '../lib/localDev'
 import {
@@ -27,11 +29,8 @@ import {
 import { buildYearRecap } from '../lib/recapStats'
 import { supabase } from '../lib/supabase'
 import { getOpponentTeamLogoUrl } from '../lib/teamLogos'
-import {
-  getUserDisplayFields,
-  optimizeAvatarUrl,
-  resolveAvatarUrl,
-} from '../lib/userDisplay'
+import { buildRecapAvatarCandidates } from '../lib/recapAvatar'
+import { getUserDisplayFields } from '../lib/userDisplay'
 
 const PAGE_COUNT = 8
 const SWIPE_THRESHOLD = 48
@@ -72,14 +71,14 @@ export default function YearRecapOverlay({
   const [cardBusy, setCardBusy] = useState(false)
   const touchStartX = useRef(null)
   const pointerStartX = useRef(null)
+  const viewportRef = useRef(null)
 
   const displayName =
     profileRow?.display_alias?.trim() ||
     profileRow?.display_name?.trim() ||
     userDisplayName ||
     getUserDisplayFields(user).displayName
-  const avatarUrl = resolveAvatarUrl(user, profileRow)
-  const avatarSrc = optimizeAvatarUrl(avatarUrl, 120, { minRequestPx: 120 })
+  const avatarSrc = buildRecapAvatarCandidates(user, profileRow, 120)[0] ?? ''
 
   useEffect(() => {
     const prev = document.body.style.overflow
@@ -164,6 +163,7 @@ export default function YearRecapOverlay({
 
   const go = useCallback((next) => {
     setPage(Math.max(0, Math.min(PAGE_COUNT - 1, next)))
+    if (viewportRef.current) viewportRef.current.scrollLeft = 0
   }, [])
 
   const finish = useCallback(() => {
@@ -261,6 +261,7 @@ export default function YearRecapOverlay({
   }
   const wasTeam = (name) => `${name}${hasBatchim(name) ? '이었어요' : '였어요'}`
   const wasTeamAnd = (name) => `${name}${hasBatchim(name) ? '이었고' : '였고'}`
+  const wasDate = (label) => `${label}${hasBatchim(label) ? '이었습니다' : '였습니다'}`
   const opponentStory = (() => {
     if (!bestOpponent) return ''
     if (!worstOpponent || bestOpponent.label === worstOpponent.label) {
@@ -290,37 +291,55 @@ export default function YearRecapOverlay({
         {error ? <p className="recap-status recap-status--error">{error}</p> : null}
 
         {!loading && !error ? (
-          <div className="recap-viewport">
+          <div className="recap-viewport" ref={viewportRef}>
             <div
               className="recap-track"
               style={{ transform: `translateX(-${page * 100}%)` }}
             >
-              <section className="recap-page">
+              <section className="recap-page recap-page--story">
+                <RecapSeasonFx variant="welcome" />
                 <div className="recap-welcome">
-                  {avatarSrc ? (
-                    <img
-                      className="recap-avatar"
-                      src={avatarSrc}
-                      alt=""
-                      referrerPolicy="no-referrer"
-                    />
-                  ) : (
-                    <div className="recap-avatar recap-avatar--fallback">
-                      {displayName.slice(0, 1)}
-                    </div>
-                  )}
+                  <RecapAvatar
+                    user={user}
+                    profileRow={profileRow}
+                    displayName={displayName}
+                  />
                   <p className="recap-kicker">{season} 시즌</p>
                   <h2 className="do-hyeon-regular">{displayName}님, 한 해 동안 수고 많으셨어요</h2>
                   <p>
-                    야구장을 지킨 날도, 아쉽게 함께하지 못한 날도 모두 한화와 함께한
-                    시간이었습니다. 이제 오른쪽으로 넘기며 올해의 직관 이야기를 열어볼게요.
+                    대전 구장의 조명 아래서도, 원정 버스가 달리던 밤에도 한화의 이름은
+                    늘 당신 하루의 한가운데에 있었습니다. 이긴 날의 함성도, 아쉽게
+                    돌아서던 저녁도 모두 올해를 만든 장면이에요.
+                  </p>
+                  <p>
+                    {recap.summary.totalGames
+                      ? `당신이 야구장을 지킨 날은 ${recap.summary.totalGames}경기, 그중 한화가 웃은 날은 ${recap.summary.wins}번이었습니다. 승률 ${recap.summary.winRate}%의 온기가 이 리캡 안에 고스란히 남아 있어요.`
+                      : '아직 올해 직관 기록이 비어 있어도 괜찮아요. 한화를 응원한 마음부터가 이 리캡의 첫 장입니다.'}
+                  </p>
+                  {recap.summary.totalGames ? (
+                    <div className="recap-welcome-chips">
+                      <span>{recap.summary.wins}승 {recap.summary.losses}패{recap.summary.draws ? ` ${recap.summary.draws}무` : ''}</span>
+                      <span>승률 {recap.summary.winRate}%</span>
+                      <span>직관 {recap.summary.totalGames}경기</span>
+                    </div>
+                  ) : null}
+                  <p>
+                    이제 오른쪽으로 넘기며, 나와 한화 이글스가 함께 만든 올해의
+                    이야기를 천천히 열어볼게요. 날개짓처럼 가볍게, 그래도 오래
+                    남을 장면들로 채워 두었습니다.
                   </p>
                 </div>
               </section>
 
-              <section className="recap-page">
+              <section className="recap-page recap-page--story">
+                <RecapSeasonFx variant="attendance" />
                 <p className="recap-kicker">ATTENDANCE</p>
                 <h2 className="do-hyeon-regular">올해의 직관 기록</h2>
+                <p className="recap-lead recap-story">
+                  {recap.summary.totalGames
+                    ? `${displayName}님이 한화의 경기를 직접 지킨 날은 ${recap.summary.totalGames}번이었어요. 평일 퇴근길에도, 주말 아침에도 야구장으로 향한 그 발걸음이 올해 응원의 뼈대가 되었습니다.`
+                    : '아직 올해 직관 기록이 없습니다. 갔던 경기가 있다면 아래에서 채워 주세요.'}
+                </p>
                 <div className="recap-stat-grid">
                   <div>
                     <strong>{recap.summary.totalGames}</strong>
@@ -341,13 +360,37 @@ export default function YearRecapOverlay({
                 </div>
                 <p className="recap-lead">
                   {recap.firstAttendance
-                    ? `첫 직관 ${formatMd(recap.firstAttendance)} · 마지막 직관 ${formatMd(recap.lastAttendance)}`
-                    : '아직 올해 직관 기록이 없습니다.'}
+                    ? `첫 직관은 ${formatMd(recap.firstAttendance)}, 마지막 직관은 ${wasDate(formatMd(recap.lastAttendance))}. 시즌의 시작과 끝을 잇는 긴 응원이었네요.`
+                    : '첫 직관 날짜를 아직 기록하지 못했습니다.'}
                 </p>
                 {recap.peakMonth ? (
                   <p className="recap-lead">
-                    가장 뜨거웠던 달은 {recap.peakMonth.month}월, {recap.peakMonth.count}경기였습니다.
+                    가장 뜨거웠던 달은 {recap.peakMonth.month}월이었어요. 그달에만 {recap.peakMonth.count}번이나 야구장을 찾았고, 한화와 가장 가까이 숨 쉬던 시간이었습니다.
                   </p>
+                ) : null}
+                {recap.summary.totalGames ? (
+                  <p className="recap-lead recap-story">
+                    홈에서는 {recap.homeGames}경기 중 {recap.homeWins}승, 원정에서는 {recap.awayGames}경기 중 {recap.awayWins}승을 함께했습니다.
+                    서로 다른 구장 {recap.stadiumCount}곳, 상대 {recap.opponentCount}팀을 만났고
+                    가장 긴 연속 직관은 {recap.attendStreak}경기, 가장 긴 연승은 {recap.winStreak}경기였습니다.
+                    평일 {recap.weekdayCount}번, 주말·공휴일 {recap.weekendCount}번의 직관이 올해의 달력을 주황빛으로 물들였어요.
+                  </p>
+                ) : null}
+                {recap.monthRows.length ? (
+                  <ul className="recap-month-bars" aria-label="월별 직관">
+                    {[...recap.monthRows]
+                      .sort((a, b) => a.month - b.month)
+                      .map((row) => {
+                        const max = Math.max(...recap.monthRows.map((item) => item.count), 1)
+                        return (
+                          <li key={row.key}>
+                            <span>{row.month}월</span>
+                            <i style={{ width: `${Math.max(12, (row.count / max) * 100)}%` }} />
+                            <em>{row.count}</em>
+                          </li>
+                        )
+                      })}
+                  </ul>
                 ) : null}
                 {recap.audit.needsInput || recap.audit.emptyMonths.length ? (
                   <div className="recap-audit">

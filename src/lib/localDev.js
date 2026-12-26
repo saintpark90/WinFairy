@@ -19,6 +19,10 @@ export function createLocalMockSession() {
       email: 'local-kakao@example.com',
       user_metadata: {
         nickname: '로컬테스트',
+        avatar_url:
+          typeof window !== 'undefined'
+            ? `${window.location.origin}${import.meta.env.BASE_URL || '/'}recap/emblems/HH.png`
+            : '',
       },
     },
   }

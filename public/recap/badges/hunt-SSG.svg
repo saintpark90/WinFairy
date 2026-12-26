@@ -15,5 +15,5 @@
   <polygon points="48,4 86,26 86,70 48,92 10,70 10,26" fill="url(#mhunt-SSG)" />
   <polygon points="48,12 78,30 78,66 48,84 18,66 18,30" fill="url(#ihunt-SSG)" />
   <polygon points="48,12 78,30 78,66 48,84 18,66 18,30" fill="none" stroke="#fecaca" stroke-opacity="0.45" stroke-width="1"/>
-  <path fill="#fee2e2" d="M48 20 C58 32 60 46 56 60 H40 C36 46 38 32 48 20 Z"/><path fill="#fee2e2" d="M40 60 L34 70 H44 Z M56 60 L62 70 H52 Z"/><circle cx="48" cy="40" r="4" fill="#1a1408"/>
+  <ellipse cx="33" cy="34" rx="8" ry="11" fill="#fee2e2"/><ellipse cx="63" cy="34" rx="8" ry="11" fill="#fee2e2"/><circle cx="48" cy="50" r="16" fill="#fee2e2"/><circle cx="42" cy="48" r="2.2" fill="#1a1408"/><circle cx="54" cy="48" r="2.2" fill="#1a1408"/><ellipse cx="48" cy="56" rx="4.5" ry="3.2" fill="#1a1408"/><path d="M48 59 Q48 64 44 65" stroke="#1a1408" stroke-width="1.8" fill="none" stroke-linecap="round"/>
 </svg>

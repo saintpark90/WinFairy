@@ -45,7 +45,7 @@ const BADGES = {
   'hunt-롯데': { metal: 'sky', glyph: 'gull' },
   'hunt-삼성': { metal: 'blue', glyph: 'lion' },
   'hunt-키움': { metal: 'maroon', glyph: 'hero' },
-  'hunt-SSG': { metal: 'red', glyph: 'rocket' },
+  'hunt-SSG': { metal: 'red', glyph: 'dog' },
   'hunt-KT': { metal: 'black', glyph: 'wizard' },
   'hunt-NC': { metal: 'gold', glyph: 'dino' },
   'master-hunter': { metal: 'orange', glyph: 'trophy' },
@@ -139,6 +139,9 @@ const glyphMarkup = (glyph, ink) => {
   }
   if (glyph === 'rocket') {
     return `<path ${fill} d="M48 20 C58 32 60 46 56 60 H40 C36 46 38 32 48 20 Z"/><path ${fill} d="M40 60 L34 70 H44 Z M56 60 L62 70 H52 Z"/><circle cx="48" cy="40" r="4" fill="#1a1408"/>`
+  }
+  if (glyph === 'dog') {
+    return `<ellipse cx="33" cy="34" rx="8" ry="11" ${fill}/><ellipse cx="63" cy="34" rx="8" ry="11" ${fill}/><circle cx="48" cy="50" r="16" ${fill}/><circle cx="42" cy="48" r="2.2" fill="#1a1408"/><circle cx="54" cy="48" r="2.2" fill="#1a1408"/><ellipse cx="48" cy="56" rx="4.5" ry="3.2" fill="#1a1408"/><path d="M48 59 Q48 64 44 65" stroke="#1a1408" stroke-width="1.8" fill="none" stroke-linecap="round"/>`
   }
   if (glyph === 'wizard') {
     return `<path ${fill} d="M48 18 L68 46 H28 Z"/><rect x="30" y="46" width="36" height="6" ${fill}/><circle cx="48" cy="60" r="8" ${fill}/>`
