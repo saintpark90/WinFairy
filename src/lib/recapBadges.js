@@ -21,3 +21,7 @@ export function getRecapFxUrl(index) {
   const n = String(((Number(index) || 0) % 10) + 1).padStart(2, '0')
   return publicUrl(`recap/fx/${n}.jpg`)
 }
+
+export function getRecapEagleUrl() {
+  return publicUrl('recap/suri.png')
+}

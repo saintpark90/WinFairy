@@ -457,7 +457,7 @@ export default function YearRecapOverlay({
                 <h2 className="do-hyeon-regular">올해 나와 함께 빛난 선수</h2>
                 <p className="recap-lead">
                   내가 직관한 경기마다의 타격·투구 기록을 합산해, 가장 큰 힘을 보탠 한화
-                  선수입니다. 사진은 KBO 공식 홈페이지 기준으로 불러왔습니다.
+                  선수입니다.
                 </p>
                 <PlayerHighlight
                   key={recap.bestPlayer?.playerName || 'best'}
