@@ -2526,7 +2526,7 @@ button {
 
 .rankings-page .rankings-table-wrap {
   margin-top: 14px;
-  overflow-x: hidden;
+  overflow-x: auto;
 }
 
 .rankings-table-heading {
@@ -2793,7 +2793,7 @@ button {
 .rankings-table {
   table-layout: fixed;
   width: 100%;
-  max-width: 500px;
+  max-width: 580px;
   margin: 0 auto;
 }
 
@@ -2824,6 +2824,27 @@ button {
 .rankings-table th:nth-child(n + 3),
 .rankings-table td:nth-child(n + 3) {
   width: 3.25rem;
+}
+
+.rankings-table th:nth-child(8),
+.rankings-table td:nth-child(8) {
+  width: 4.8rem;
+}
+
+.rankings-card-button {
+  border: 1px solid #fdba74;
+  background: #fff7ed;
+  color: #c2410c;
+  border-radius: 999px;
+  padding: 4px 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.rankings-card-button:hover {
+  background: #ffedd5;
 }
 
 .rankings-sort-button {
@@ -3556,7 +3577,7 @@ button {
   }
 
   .rankings-page .rankings-table-wrap {
-    overflow-x: hidden;
+    overflow-x: auto;
   }
 
   .rankings-podium {
@@ -3638,9 +3659,19 @@ button {
     width: 28%;
   }
 
-  .rankings-page .rankings-table th:nth-child(n + 3),
-  .rankings-page .rankings-table td:nth-child(n + 3) {
-    width: 13%;
+  .rankings-page .rankings-table th:nth-child(n + 3):nth-child(-n + 7),
+  .rankings-page .rankings-table td:nth-child(n + 3):nth-child(-n + 7) {
+    width: 11%;
+  }
+
+  .rankings-page .rankings-table th:nth-child(8),
+  .rankings-page .rankings-table td:nth-child(8) {
+    width: 18%;
+  }
+
+  .rankings-page .rankings-card-button {
+    padding: 3px 6px;
+    font-size: 0.64rem;
   }
 
   .rankings-page .rankings-table .rankings-user-avatar-wrap {
@@ -3731,9 +3762,14 @@ button {
     width: 26%;
   }
 
-  .rankings-page .rankings-table th:nth-child(n + 3),
-  .rankings-page .rankings-table td:nth-child(n + 3) {
-    width: 13.4%;
+  .rankings-page .rankings-table th:nth-child(n + 3):nth-child(-n + 7),
+  .rankings-page .rankings-table td:nth-child(n + 3):nth-child(-n + 7) {
+    width: 11%;
+  }
+
+  .rankings-page .rankings-table th:nth-child(8),
+  .rankings-page .rankings-table td:nth-child(8) {
+    width: 20%;
   }
 
   .attendance-page .calendar-opponent-emblem {

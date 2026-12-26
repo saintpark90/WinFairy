@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import YearRecapOverlay from '../components/YearRecapOverlay'
 import { fetchAttendanceLeaderboard } from '../lib/leaderboard'
 import { LEADERBOARD_UPDATED_EVENT } from '../lib/refreshLeaderboard'
 import { supabase } from '../lib/supabase'
@@ -333,8 +334,9 @@ function RankingsSortBar({ sortKey, sortDir, onSort }) {
   )
 }
 
-function RankingsTableRow({ row, userId }) {
+function RankingsTableRow({ row, userId, onViewCard }) {
   const isMe = Boolean(userId && row.user_id === userId)
+  const label = row.display_name || '회원'
   return (
     <tr className={isMe ? 'rankings-row-me' : undefined}>
       <td>{row.rank}</td>
@@ -350,6 +352,16 @@ function RankingsTableRow({ row, userId }) {
       <td>{row.losses}</td>
       <td>{row.draws}</td>
       <td>{row.win_rate.toFixed(1)}%</td>
+      <td>
+        <button
+          type="button"
+          className="rankings-card-button"
+          onClick={() => onViewCard(row)}
+          aria-label={`${label} 카드보기`}
+        >
+          카드보기
+        </button>
+      </td>
     </tr>
   )
 }
@@ -384,6 +396,18 @@ function RankingsPage({ userId }) {
   const [error, setError] = useState('')
   const [sortKey, setSortKey] = useState('wins')
   const [sortDir, setSortDir] = useState('desc')
+  const [cardMember, setCardMember] = useState(null)
+  const cardSubjectProfile = useMemo(
+    () =>
+      cardMember
+        ? {
+            display_name: cardMember.display_name,
+            display_alias: cardMember.display_alias,
+            avatar_url: cardMember.avatar_url,
+          }
+        : null,
+    [cardMember],
+  )
 
   useEffect(() => {
     let cancelled = false
@@ -512,11 +536,17 @@ function RankingsPage({ userId }) {
                           onSort={handleSort}
                         />
                       ))}
+                      <th scope="col">리캡</th>
                     </tr>
                   </thead>
                   <tbody>
                     {rankedRows.map((row) => (
-                      <RankingsTableRow key={row.user_id} row={row} userId={userId} />
+                      <RankingsTableRow
+                        key={row.user_id}
+                        row={row}
+                        userId={userId}
+                        onViewCard={setCardMember}
+                      />
                     ))}
                   </tbody>
                 </table>
@@ -525,6 +555,17 @@ function RankingsPage({ userId }) {
           </>
         ) : null}
       </div>
+      {cardMember ? (
+        <YearRecapOverlay
+          user={null}
+          userId={cardMember.user_id}
+          viewerUserId={userId}
+          userDisplayName={cardMember.display_alias || cardMember.display_name}
+          cardOnly
+          subjectProfile={cardSubjectProfile}
+          onClose={() => setCardMember(null)}
+        />
+      ) : null}
     </section>
   )
 }

@@ -5,7 +5,8 @@ import { TEAM_EMBLEM_FILES } from './teamLogos'
 
 const CARD_W = 820
 const CARD_H = 1380
-export const RECAP_CARD_FRAME_SELECTOR = '.recap-page--finale .fut-card-frame'
+export const RECAP_CARD_FRAME_SELECTOR =
+  '.recap-page--finale .fut-card-frame, .recap-card-only .fut-card-frame'
 
 const loadImage = (src) =>
   new Promise((resolve) => {

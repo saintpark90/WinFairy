@@ -225,6 +225,16 @@ html[data-theme='dark'] body {
 }
 
 [data-theme='dark'] .top5-table thead th,
+[data-theme='dark'] .rankings-card-button {
+  background: #3b2416;
+  border-color: #c2410c;
+  color: #fdba74;
+}
+
+[data-theme='dark'] .rankings-card-button:hover {
+  background: #4a2c1a;
+}
+
 [data-theme='dark'] .rankings-table thead th,
 [data-theme='dark'] .attendance-list-table thead th,
 [data-theme='dark'] .table-wrap > table thead th {

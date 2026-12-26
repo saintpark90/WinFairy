@@ -149,6 +149,14 @@
   line-height: 1.5;
 }
 
+.recap-stage--card-only {
+  min-height: 0;
+}
+
+.recap-card-only {
+  flex: 1 1 auto;
+}
+
 .recap-page--finale {
   overflow: hidden;
   justify-content: flex-start;

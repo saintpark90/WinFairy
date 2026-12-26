@@ -7,11 +7,8 @@ import RecapFutCard from './RecapFutCard'
 import RecapSeasonFx from './RecapSeasonFx'
 import { fetchAttendanceLeaderboard } from '../lib/leaderboard'
 import { isLocalMockUser } from '../lib/localDev'
-import {
-  getLocalMockAttendance,
-  getLocalMockLeaderboard,
-  getLocalMockMatches,
-} from '../lib/localMockData'
+import { getLocalMockLeaderboard, getLocalMockMatches } from '../lib/localMockData'
+import { fetchMemberRecapSource } from '../lib/memberRecap'
 import { getHanwhaPlayerPhotoUrl } from '../lib/kboPlayerPhotos'
 import { getLocalHanwhaEmblemUrl, getRecapEagleUrl } from '../lib/recapBadges'
 import { evaluateRecapAchievements } from '../lib/recapAchievements'
@@ -40,8 +37,6 @@ import { getUserDisplayFields } from '../lib/userDisplay'
 
 const PAGE_COUNT = 8
 const SWIPE_THRESHOLD = 48
-const MATCH_FIELDS =
-  'id, game_date, stadium, opponent_team, home_away, winner_team, player_stats, hanwha_score, opponent_score, game_start_time, game_status'
 
 const formatMd = (iso) => {
   if (!iso) return '–'
@@ -60,9 +55,12 @@ function PlayerHighlight({ player, tone, winRate }) {
 export default function YearRecapOverlay({
   user,
   userId,
+  viewerUserId = userId,
   userDisplayName,
   initialPage = 0,
   onClose,
+  cardOnly = false,
+  subjectProfile = null,
 }) {
   const navigate = useNavigate()
   const season = getRecapSeasonYear()
@@ -72,7 +70,7 @@ export default function YearRecapOverlay({
   const [attendanceRecords, setAttendanceRecords] = useState([])
   const [allMatches, setAllMatches] = useState([])
   const [leaderboardRows, setLeaderboardRows] = useState([])
-  const [profileRow, setProfileRow] = useState(null)
+  const [profileRow, setProfileRow] = useState(subjectProfile)
   const [cardMessage, setCardMessage] = useState('')
   const [cardBusy, setCardBusy] = useState(false)
   const [savePreviewUrl, setSavePreviewUrl] = useState('')
@@ -80,12 +78,14 @@ export default function YearRecapOverlay({
   const pointerStartX = useRef(null)
   const viewportRef = useRef(null)
 
+  const viewingSelf = Boolean(viewerUserId && userId === viewerUserId)
   const displayName =
     profileRow?.display_alias?.trim() ||
     profileRow?.display_name?.trim() ||
     userDisplayName ||
-    getUserDisplayFields(user).displayName
-  const avatarSrc = buildRecapAvatarCandidates(user, profileRow, 120)[0] ?? ''
+    (viewingSelf ? getUserDisplayFields(user).displayName : '회원')
+  const avatarSrc =
+    buildRecapAvatarCandidates(viewingSelf ? user : null, profileRow, 120)[0] ?? ''
 
   useEffect(() => {
     const prev = document.body.style.overflow
@@ -100,56 +100,63 @@ export default function YearRecapOverlay({
     ;(async () => {
       setLoading(true)
       setError('')
-      if (!supabase || isLocalMockUser(userId)) {
-        setAttendanceRecords(getLocalMockAttendance())
-        setAllMatches(getLocalMockMatches())
-        setLeaderboardRows(getLocalMockLeaderboard())
+      try {
+        if (!supabase || isLocalMockUser(viewerUserId)) {
+          const source = await fetchMemberRecapSource({
+            supabase,
+            viewerUserId,
+            subjectUserId: userId,
+          })
+          if (cancelled) return
+          setAttendanceRecords(source.attendanceRecords)
+          setAllMatches(getLocalMockMatches())
+          setLeaderboardRows(getLocalMockLeaderboard())
+          if (subjectProfile) setProfileRow(subjectProfile)
+          setLoading(false)
+          return
+        }
+        const [source, leaderboard, profileRes] = await Promise.all([
+          fetchMemberRecapSource({
+            supabase,
+            viewerUserId,
+            subjectUserId: userId,
+          }),
+          fetchAttendanceLeaderboard(supabase),
+          viewingSelf
+            ? supabase
+                .from('profiles')
+                .select('display_name, display_alias, avatar_url')
+                .eq('id', userId)
+                .maybeSingle()
+            : Promise.resolve({ data: subjectProfile, error: null }),
+        ])
+        if (cancelled) return
+        if (profileRes.error) {
+          setError(profileRes.error.message)
+          setLoading(false)
+          return
+        }
+        setAllMatches(source.matches ?? [])
+        setAttendanceRecords(source.attendanceRecords)
+        setLeaderboardRows(leaderboard.data ?? [])
+        if (profileRes.data) setProfileRow(profileRes.data)
+        else if (subjectProfile) setProfileRow(subjectProfile)
         setLoading(false)
-        return
-      }
-      const [
-        { data: attendanceRows, error: attendanceError },
-        { data: matchesRows, error: matchesError },
-        leaderboard,
-        profileRes,
-      ] = await Promise.all([
-        supabase
-          .from('user_attendance')
-          .select(`attended_at, match_id, match:matches(${MATCH_FIELDS})`)
-          .eq('user_id', userId),
-        supabase.from('matches').select(MATCH_FIELDS),
-        fetchAttendanceLeaderboard(supabase),
-        supabase
-          .from('profiles')
-          .select('display_name, display_alias, avatar_url')
-          .eq('id', userId)
-          .maybeSingle(),
-      ])
-      if (cancelled) return
-      const queryError = attendanceError || matchesError
-      if (queryError) {
-        setError(queryError.message)
+      } catch (loadError) {
+        if (cancelled) return
+        setError(loadError.message || '리캡 카드를 불러오지 못했습니다.')
         setLoading(false)
-        return
       }
-      const matches = matchesRows ?? []
-      const byDate = new Map(matches.map((m) => [m.game_date, m]))
-      setAllMatches(matches)
-      setAttendanceRecords(
-        (attendanceRows ?? []).map((row) => ({
-          attended_at: row.attended_at,
-          match_id: row.match_id,
-          match: row.match ?? byDate.get(row.attended_at) ?? null,
-        })),
-      )
-      setLeaderboardRows(leaderboard.data ?? [])
-      if (profileRes.data) setProfileRow(profileRes.data)
-      setLoading(false)
     })()
     return () => {
       cancelled = true
     }
-  }, [userId])
+  }, [
+    userId,
+    viewerUserId,
+    viewingSelf,
+    subjectProfile,
+  ])
 
   const recap = useMemo(
     () =>
@@ -174,10 +181,12 @@ export default function YearRecapOverlay({
   }, [])
 
   const finish = useCallback(() => {
-    writeRecapSeen(season)
-    clearRecapResume(season)
+    if (!cardOnly && viewingSelf) {
+      writeRecapSeen(season)
+      clearRecapResume(season)
+    }
     onClose?.()
-  }, [onClose, season])
+  }, [cardOnly, onClose, season, viewingSelf])
 
   const goAttendance = () => {
     writeRecapResume(season, 1)
@@ -316,6 +325,43 @@ export default function YearRecapOverlay({
     }
     return `올해 나와 함께했을 때 가장 승률이 높았던 팀은 ${wasTeam(bestOpponent.label)}. ${bestOpponent.wins}승 ${bestOpponent.losses}패, ${bestOpponent.winRate}%의 기운이 참 든든했답니다. 반대로 가장 승률이 낮았던 팀은 ${wasTeamAnd(worstOpponent.label)}, ${worstOpponent.wins}승 ${worstOpponent.losses}패로 조금 아쉬운 날이 더 많았어요. 그래도 그 경기들까지 함께해 준 마음이 올해를 더 따뜻하게 만들어 주었습니다.`
   })()
+
+  if (cardOnly) {
+    return (
+      <div
+        className="recap-overlay"
+        role="dialog"
+        aria-modal="true"
+        aria-label={`${displayName} 리캡 카드`}
+      >
+        <div className="recap-backdrop" onClick={finish} />
+        <div className="recap-stage recap-stage--card-only">
+          <header className="recap-top">
+            <p className="recap-season-label">{season} SEASON RECAP</p>
+            <button type="button" className="recap-skip" onClick={finish}>
+              닫기
+            </button>
+          </header>
+          {loading ? <p className="recap-status">카드를 불러오는 중...</p> : null}
+          {error ? <p className="recap-status recap-status--error">{error}</p> : null}
+          {!loading && !error ? (
+            <section className="recap-page recap-page--finale recap-card-only">
+              <p className="recap-kicker">ITEM CARD</p>
+              <h2 className="do-hyeon-regular">{displayName} 님의 승리요정 카드</h2>
+              <RecapFinaleFit>
+                <RecapFutCard
+                  card={card}
+                  avatarUrl={avatarSrc}
+                  playstyles={card.playstyles}
+                  winRate={card.winRate}
+                />
+              </RecapFinaleFit>
+            </section>
+          ) : null}
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="recap-overlay" role="dialog" aria-modal="true" aria-label={`${season} 시즌 리캡`}>

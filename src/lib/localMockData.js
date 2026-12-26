@@ -156,13 +156,28 @@ export function getLocalMockMatches() {
   return ALL_MATCHES.map((match) => ({ ...match, player_stats: [...match.player_stats] }))
 }
 
-export function getLocalMockAttendance() {
+const attendanceFromDates = (dates) => {
   const byDate = new Map(ALL_MATCHES.map((match) => [match.game_date, match]))
-  return ATTENDED_DATES.map((date) => ({
+  return dates.map((date) => ({
     attended_at: date,
     match_id: byDate.get(date)?.id ?? null,
     match: byDate.get(date) ?? null,
   }))
+}
+
+export function getLocalMockAttendance() {
+  return attendanceFromDates(ATTENDED_DATES)
+}
+
+export function getLocalMockAttendanceForUser(userId) {
+  if (!userId || userId === LOCAL_MOCK_USER_ID) return getLocalMockAttendance()
+  if (userId === 'local-rival-1') {
+    return attendanceFromDates(SEASON_DATES.filter((_, index) => index % 2 === 0).slice(0, 16))
+  }
+  if (userId === 'local-rival-2') {
+    return attendanceFromDates(SEASON_DATES.filter((_, index) => index % 3 !== 1).slice(0, 12))
+  }
+  return []
 }
 
 export function getLocalMockAttendedDates() {
